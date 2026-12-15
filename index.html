@@ -1478,7 +1478,7 @@ function stepWeather(){
 
 /* ---------- state ---------- */
 let tick=0,state='menu',uiKind=null,running=false,shake=0,msgT=0;
-let cash=700,food=80,water=80,trans=null,hoverHot=null,hiE=null,hovP=null,zoned=0,zonedL=0,wobS=0,high=0,highS=0,prompt=null,zoom=1,zoomT=1;
+let cash=700,food=100,water=100,trans=null,hoverHot=null,hiE=null,hovP=null,zoned=0,zonedL=0,wobS=0,high=0,highS=0,prompt=null,zoom=1,zoomT=1;
 const BAGN=12,bag=new Array(BAGN).fill(null),head=[null],craftS=[null,null];let carry=null;
 let inv={cig:1,lighter:1,grinder:1},slots=['cig','lighter','grinder',null],uses={},own={press:false},oil=0,pending=[],pkgReady=[];
 const DZ={op:0,bz:0,ck:0,thc:0};let rollP={},CB={};
@@ -1616,7 +1616,7 @@ function spawnHobo(){const e=spawnPed(875+pick([-1,1])*rnd(90,220));e.hobo=true;
 function resetWorld(){visit=null;rollP={};CB={};P.wakeQ=0;Breset();clearEffects();resetHopper();cr.out=null;cr.pills=[];resetPatrol();
   tkE=null;$('tkOpts').textContent='';ents=[P];bullets.length=parts.length=rags.length=pickups.length=0;gItems.length=0;stash={};stashU={};stashB={};scene='street';
   Object.assign(P,{scene:'street',x:875,y:GY,vx:0,vy:0,hp:100,dead:false,inv:0,hands:true,smoking:false,held:null,ammo:GUN.mag,rel:0,auto:null});P.look=MYLOOK;MYLOOK.mask=false;
-  cash=300;food=80;water=80;inv={cig:1,lighter:1,grinder:1};slots=['cig','lighter','grinder',null];bag.fill(null);head[0]=null;craftS[0]=craftS[1]=null;carry=null;uses={};own={press:false};roomSync();grow=[];bucketW=0;oil=0;oilF=false;oilV=0;oilC=0;P.fent=0;P.ko=0;P.wake=0;P.fold=0;P.fentDrop=0;pending=[];pkgReady=[];trans=null;P.hid=false;P.nod=0;P.nodK=0;P.nodV=0;tick=0;for(const k in DZ)DZ[k]=0;P.lie=0;P.odK=0;P.seiz=0;P.green=0;P.odDead=null;P.hnod=0;
+  cash=300;food=100;water=100;inv={cig:1,lighter:1,grinder:1};slots=['cig','lighter','grinder',null];bag.fill(null);head[0]=null;craftS[0]=craftS[1]=null;carry=null;uses={};own={press:false};roomSync();grow=[];bucketW=0;oil=0;oilF=false;oilV=0;oilC=0;P.fent=0;P.ko=0;P.wake=0;P.fold=0;P.fentDrop=0;pending=[];pkgReady=[];trans=null;P.hid=false;P.nod=0;P.nodK=0;P.nodV=0;tick=0;for(const k in DZ)DZ[k]=0;P.lie=0;P.odK=0;P.seiz=0;P.green=0;P.odDead=null;P.hnod=0;
   clockT=DAYT*0.2;weather='clear';wxT=5400;rainAmt=0;cloudAmt=0.3;zoom=zoomT=1;
   for(let i=0;i<14;i++)spawnPed(50+i*124+rnd(0,75));if(Math.random()<0.35)spawnHobo();initLife();contacts=[];phC=null;high=0;cartB={};zoned=0;P.cough=0;P.lock=false;
   cashier=newEnt('cashier',{g:0,skin:2,hair:9,hairc:7,beard:4,face:0,shirt:0,shirtO:{c:'#19b5a5',l:'#ffc83d',p:'stripe'},pants:0,pantc:2,shoe:1,mask:false});cashier.scene='store';cashier.x=216;cashier.y=GY;cashier.static=true;cashier.hp=100;ents.push(cashier);
@@ -2139,7 +2139,7 @@ function step(){
     if(ents.filter(e=>e.type==='ped').length<14)spawnPed((P.scene==='street'&&P.x<900)?1770:30);
   }
   // needs
-  if(!P.ko&&!P.wake){const mu=(pillHigh()>0.05?3:1)*(P.run&&Math.abs(P.vx)>1.2?1.1:1);food=Math.max(0,food-100/(60*60*12)*mu);water=Math.max(0,water-100/(60*60*8)*mu);}
+  if(!P.ko&&!P.wake){const mu=(pillHigh()>0.05?3:1)*(P.run&&Math.abs(P.vx)>1.2?1.1:1);food=Math.max(0,food-100/(60*60*36)*mu);water=Math.max(0,water-100/(60*60*24)*mu);}
   if(!P.dead&&!P.ko&&!P.wake){
     if(food<=0||water<=0){P.hp-=0.03;if(tick%300===0)say(water<=0?'YOU ARE DEHYDRATED':'YOU ARE STARVING');if(P.hp<=0){P.hp=0;P.dead=true;P.respawn=150;makeRag(P,0,0,false);SFX.die();}}
     else if(P.hp<100&&food>30&&water>30)P.hp=Math.min(100,P.hp+0.02);
@@ -2760,7 +2760,7 @@ function paintTalk(){
       if(tk.ask>tk.npc)me('MAKE IT $'+tk.ask+'.');
       if(!(inv[tk.id]>=tk.q)){tkS='what';SFX.deny();return;}
       if(Math.random()<ch){takeItem(tk.id,tk.q);cash+=tk.ask;e.bought=(e.bought||0)+1;ubStart(e,tk.id);if(ITEMS[tk.id].t==='pill'){e.popT=70;e.nodAmt=ITEMS[tk.id].mg*40+200;e.popB=!!ITEMS[tk.id].bar;e.popC=ITEMS[tk.id].mg===10?'#ff9bd0':ITEMS[tk.id].mg===30?'#7fb8ff':'#f2f0ea';}if(ITEMS[tk.id].t==='pill'&&ITEMS[tk.id].f)e.fentIn=rnd(200,420);floatText(P.x-8,P.y-40,'+$'+tk.ask,'#5fe08a');SFX.cash();
-        if(DRUG[tk.id]&&!e.contact){npcSay('DEAL. TAKE MY NUMBER.');addContact(e);}else npcSay(pick(['DEAL.','FINE. DEAL.','OK.']));soldTo(e,tk.id);tkS='hi';}
+        if(!e.contact&&Math.random()<0.3){npcSay('DEAL. TAKE MY NUMBER.');addContact(e);}else npcSay(pick(['DEAL.','FINE. DEAL.','OK.']));soldTo(e,tk.id);tkS='hi';}
       else if(++tk.fails>=2){npcSay('FORGET IT.');e.no[tk.id]=true;tkS='hi';SFX.deny();}
       else{npcSay('TOO MUCH. $'+tk.npc+' OR NOTHING.');tk.ask=tk.npc;SFX.deny();}});
     add('MORE',()=>{tk.ask+=st;SFX.click();});
@@ -2791,7 +2791,7 @@ function rateSale(c,id){
   if(points>0)c.favorite=id;
 }
 function addContact(e){
-  const c={rep:0,person:Bprofile(e),name:pick(NAMES.filter(n=>!contacts.some(o=>o.name===n)))||'PLUG',ent:e,look:e.look,msgs:[{t:['yo!!','hey.','AYYYY','hey its me'][e.person.style]}],state:'idle',next:rnd(700,1500),unread:1,meet:null,wantId:null};
+  const c={rep:0,person:Bprofile(e),name:pick(NAMES.filter(n=>!contacts.some(o=>o.name===n)))||'PLUG',ent:e,look:e.look,msgs:[],state:'idle',next:rnd(2400,6000),unread:0,meet:null,wantId:null};
   e.contact=c;contacts.push(c);say('YOU GOT '+c.name+"'S NUMBER. PRESS UP ARROW FOR YOUR PHONE");return c;
 }
 function soldTo(e,id){watchSale(id);const person=Bprofile(e);person.visits++;const c=e.contact;if(!c||c.dead)return;
@@ -2833,7 +2833,7 @@ function phGo(v,c){
   }else if(Bapps.includes(v)){Bphone(v,S)}else if(v==='list'){
     S.appendChild(el('div','hd','MESSAGES'));const L=el('div','rows');
     if(!contacts.length)L.appendChild(el('div','rw','No messages yet. Sell to someone on the street to get a number.'));
-    for(const c of contacts.slice().reverse()){const r=el('button','rw'+(c.gray?' gy':'')),tx=el('div','msgPreview');tx.append(c.name,el('small',null,c.gray?'no longer active':c.state==='typing'?'...':c.msgs[c.msgs.length-1].t));r.append(Bavatar(c),tx,repBadge(c));if(c.unread)r.appendChild(el('div','dot'));r.onclick=()=>{SFX.click();phGo('thread',c);};L.appendChild(r);}
+    for(const c of contacts.slice().reverse()){const r=el('button','rw'+(c.gray?' gy':'')),tx=el('div','msgPreview');tx.append(c.name,el('small',null,c.gray?'no longer active':c.state==='typing'?'...':c.msgs.length?c.msgs[c.msgs.length-1].t:'new contact'));r.append(Bavatar(c),tx,repBadge(c));if(c.unread)r.appendChild(el('div','dot'));r.onclick=()=>{SFX.click();phGo('thread',c);};L.appendChild(r);}
     S.appendChild(L);
   }else{
     const c=phC;c.unread=0;const h=el('div','th'),bk=el('button',null,'<');bk.onclick=()=>{SFX.click();phC=null;phGo('list');};h.append(bk,Bavatar(c),el('span',null,c.name),repBadge(c));S.appendChild(h);
@@ -3048,7 +3048,7 @@ function koSkip(){
   P.ko=0;P.seiz=0;P.shake=0;P.lie=0;P.odK=0;P.nod=0;P.nodK=0;P.nodV=0;P.green=0;P.auto=null;setHeld(null);
   DZ.op=Math.min(DZ.op*0.25,0.2);DZ.bz=Math.min(DZ.bz*0.25,0.2);DZ.ck=Math.min(DZ.ck*0.2,0.15);DZ.thc=Math.min(DZ.thc*0.2,0.2);
   clearEffects();high=0;skipHours(h);
-  food=Math.max(5,food-h*4);water=Math.max(5,water-h*5);P.hp=Math.min(P.hp,60);
+  food=Math.max(5,food-h*4/3);water=Math.max(5,water-h*5/3);P.hp=Math.min(P.hp,60);
   if(state==='ui')closeUI();trans=null;
   if(home){(visit=null,swapScene({to:'home',tx:41}));P.bedWake=40;say('YOU WAKE UP IN YOUR BED. '+h+' HOURS LATER');}
   else{
@@ -3070,7 +3070,7 @@ function stepPhone(){tickEffects();
   for(let n=contacts.length-1;n>=0;n--){const c=contacts[n];
     if(c.dead){if(c.grayT>0&&--c.grayT<=0){c.gray=true;if(uiKind==='phone')phGo(phV);}continue;}
     if(c.ent&&c.ent.dead&&!ents.includes(c.ent)){contacts.splice(n,1);if(phC===c)phC=null;continue;}
-    if(c.state==='idle'&&(c.next-=1+reputation(c)/100)<=0)hisMsg(c,c.bz>0?pick(['BRO ANSWER','u otr?? i need them bars','pls text back im shaking','yo yo yo u there','i got cash rn where u at','i cant sleep without them. u otr?']):c.hobo?pick(['yo u around? i got cash','please man u otr?','u there? i need it']):c.person?['yo!! u around?','u there.','YOOO U AROUND??','hey you free?'][c.person.style]:pick(['yo u otr?','u otr?','yo u around?']),'otr');
+    if(c.state==='idle'&&(c.next-=1+reputation(c)/100)<=0&&(Math.random()<0.5+reputation(c)/200||(c.next=rnd(1800,4200),false)))hisMsg(c,c.bz>0?pick(['BRO ANSWER','u otr?? i need them bars','pls text back im shaking','yo yo yo u there','i got cash rn where u at','i cant sleep without them. u otr?']):c.hobo?pick(['yo u around? i got cash','please man u otr?','u there? i need it']):c.person?['yo!! u around?','u there.','YOOO U AROUND??','hey you free?'][c.person.style]:pick(['yo u otr?','u otr?','yo u around?']),'otr');
     if(c.state==='meet'&&c.meet&&(!ents.includes(c.ent)||c.ent.dead))summon(c);}
   if(tick%30===0)$('phHint').classList.add('hide');
 }
