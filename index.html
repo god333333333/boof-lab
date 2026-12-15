@@ -4089,6 +4089,7 @@ function stepCraft(){
       if(r>0&&r<1){R(g,'#a87250',wx2,wy2,ww,2);R(g,'#f2e0c8',wx2,wy2+2,ww,1);}
       if(r>=1&&J)tableCone(g,wx2,wy2+3,ww-4);else if(r>=1){for(let k=0;k<8;k++){const q=wx2+Math.round(ww*k/8);R(g,cr.seal[k]?(J?'#cfc9bb':'#4a2c1a'):(J?'#fff6c8':'#f2e0c8'),q,wy2+2,Math.ceil(ww/8),1);if(cr.seal[k])R(g,J?'#ffffff':'#c08552',q,wy2+1,Math.ceil(ww/8),1);}R(g,budCol(cr.secTypes[26])[1],wx2+ww,wy2+1,1,h-2);R(g,budCol(cr.secTypes[0])[1],wx2-1,wy2+1,1,h-2);}
       if(cr.done&&t%30<15){R(g,'#fff3b0',wx2+10+(t*3)%(ww-20),wy2+1,2,1);}
+      if(r<=0&&secT()>0.05){const ok=allSec();ptext(g,ok?(secT()>=(J?16:24)?'FAT ':'')+(J?'PREROLL ':'BLUNT ')+Math.round(Math.pow(secT()/(J?6:11),0.6)*100)+'%':'NEED MORE WEED',wx2+2,wy2-9,ok?'#5fe08a':'#ff9b9b');}
       if(cr.drag!=='grind'){const sk=SKINS[MYLOOK.skin]||'#d9a06b';R(g,OUT,wx2+2,wz[1]+1,7,10);R(g,sk,wx2+3,wz[1]+2,5,8);R(g,shade(sk,-0.22),wx2+3,wz[1]+8,5,2);}
     }else{g.globalAlpha=0.25;R(g,'#8a5a3c',wz[0],wz[1],wz[2],15);g.globalAlpha=1;}
     hint=cr.msg>0?'YOU NEED A PRESS. ORDER ONE ON THE LAPTOP.':cr.done?(cr.joint?'CLICK YOUR PREROLL TO TAKE IT':'CLICK YOUR BLUNT TO TAKE IT'):
