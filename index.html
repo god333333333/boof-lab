@@ -3520,7 +3520,7 @@ function cartIcon(id){
   }
   if(id==='prom'||id==='bbot'||ITEMS[id].t==='lean'){const t=mk(48,36),tg=t.getContext('2d');if(id==='prom')promIcon(tg);else babyIcon(tg,id);g.drawImage(t,0,0,48,36,0,0,96,72);return cartIc[id]=c;}
   if(id==='addy'){const t=mk(34,34),tg=t.getContext('2d');addyBig(tg,17,16);g.drawImage(t,0,0,34,34,14,2,68,68);return cartIc[id]=c;}
-  if(ITEMS[id].t==='pill'){const d=ITEMS[id].mg/10-1,t=mk(34,34),tg=t.getContext('2d');noOut=1;try{bigPill(tg,17,16,pcOf(d)+(ITEMS[id].f?6:0),d,ITEMS[id].k56?0.8:1);}finally{noOut=0;}g.drawImage(t,0,0,34,34,14,2,68,68);return cartIc[id]=c;}
+  if(ITEMS[id].t==='pill'){const d=ITEMS[id].mg/10-1,t=mk(34,34),tg=t.getContext('2d');noOut=1;try{bigPill(tg,17,16,pcOf(d)+(ITEMS[id].f?6:0),ITEMS[id].k56?4:d,ITEMS[id].k56?0.8:1);}finally{noOut=0;}g.drawImage(t,0,0,34,34,14,2,68,68);return cartIc[id]=c;}
   if(FULLK[id]==='b'){
     const ground={};drawPenOn({gnd:ground,smoking:true,smokeI:ITEMS[id].si,hitM:0,inh:0,blinkT:0});
     const h=ground.H;g.drawImage(penM,0,0,8,h,36,36-3*h/2,24,h*3);
@@ -3754,6 +3754,8 @@ function barPill(g,cx,cy,c,k){const w=Math.max(6,Math.round(30*k)),h=Math.max(3,
 function addyBig(g,cx,cy){ell(g,cx,cy+1,13,9,OUT);ell(g,cx,cy,12,8,'#d86a1a');ell(g,cx-1,cy-1,11,7,'#ff8a2a');ell(g,cx-3,cy-3,6,3,'#ffa856');R(g,'#ffd6aa',cx-7,cy-5,4,1);R(g,'#b85410',cx,cy-7,1,15);R(g,'#ffa856',cx+1,cy-6,1,13);R(g,'#b85410',cx-9,cy+5,18,1);}
 function bigPill(g,cx,cy,c,d,k){if(d===3)return barPill(g,cx,cy,c,k);const rx=Math.max(3,Math.round(13*k)),ry=Math.max(2,Math.round(13*k));ell(g,cx,cy+1,rx+1,ry+1,OUT);ell(g,cx,cy+1,rx,ry,'#00000055');ell(g,cx,cy,rx,ry,PCOL[c]);
   if(k<0.8)return;g.globalAlpha=0.5;ell(g,cx-3,cy-7,6,2,'#ffffff');g.globalAlpha=0.3;ell(g,cx,cy+9,8,2,'#000000');g.globalAlpha=0.6;
+  if(d<3){const q='#101018';R(g,q,cx-9,cy-6,9,1);R(g,q,cx-9,cy+2,9,1);R(g,q,cx-9,cy-6,1,9);R(g,q,cx-1,cy-6,1,9);R(g,q,cx-7,cy-4,1,5);R(g,q,cx-3,cy-4,1,5);R(g,q,cx-6,cy-3,1,1);R(g,q,cx-4,cy-3,1,1);R(g,q,cx-5,cy-2,1,1);
+    ptext(g,['10','20','30','XA'][d],cx+2,cy-4,q);R(g,q,cx-8,cy+5,17,1);}
   g.globalAlpha=1;}
 function pillDown(x,y){
   if(inR('lever',x,y,4)){cr.drag='lever';return;}
