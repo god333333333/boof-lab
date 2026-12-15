@@ -4706,6 +4706,7 @@ function leanDown(a,x,y,btn){if(btn===2){if(a.bh){leanDropBag(a);SFX.cloth();ret
  const m=leanMouth(a),TY=LN.TY,BX=LN.BX,top=LN.BTOP;
  if(a.pcap==='on'&&inv.prom>0&&Math.abs(x-m.x)<16&&y>m.y-16&&y<m.y+8){a.pcap='hand';a.hand='pcap';noise(0.08,900,0.1,'bandpass');SFX.cloth();return;}
  if(a.pcap==='table'&&Math.abs(x-a.pcx)<16&&y>TY-16&&y<=TY+4){a.pcap='hand';a.hand='pcap';SFX.cloth();return;}
+ if(a.doneId&&Math.abs(x-BX)<21&&y>top-30&&y<TY+4){leanTake(a);return;}
  if(a.bcap==='on'&&a.hasB&&Math.abs(x-BX)<21&&y>top-30&&y<top+14){a.bcap='hand';a.hand='bcap';noise(0.08,700,0.1,'bandpass');SFX.cloth();return;}
  if(a.bcap==='table'&&Math.abs(x-a.bcx)<21&&y>TY-30&&y<=TY+4){a.bcap='hand';a.hand='bcap';SFX.cloth();return;}
  if(inv.prom>0&&Math.hypot(x-a.px,y-a.py)<52){a.held=1;a.gx=x-a.px;a.gy=y-a.py;SFX.cloth();}}
@@ -4719,14 +4720,15 @@ function leanUp(a,btn){if(btn===2){a.rmb=0;return;}
 function leanCap(a){if(!a.hasB||a.bsrc!=='item'&&!inv.bbot){SFX.deny();return false;}
  if(a.bfill<0.95){leanMsg(a,'FILL AT LEAST 1 LINE FIRST',100);SFX.deny();return false;}
  const L=Math.min(4,Math.floor(a.bfill+0.05)),h=a.bfill-L>=0.4,fl=[...'fbcoa'].filter(k=>(a.pw[k]||0)>0.008).join(''),id=leanId(L,h,fl);
- if(a.bsrc!=='item')takeItem('bbot',1);addItem(id,1);CB[id]=Math.max(CB[id]||0,Math.round((CB.prom||1000)/10*a.bfill));SFX.click();
- leanMsg(a,'CAPPED IT: '+myN(id));say('CAPPED IT: '+myN(id));a.bfill=0;a.pw={};a.specks=[];a.slosh=0;a.bcap='on';if(a.hand==='bcap')a.hand='';a.bsrc='bbot';a.hasB=inv.bbot>0;return true;}
-function leanEnd(a){leanDropBag(a);leanSync(a);if(a.hasB&&a.bfill>=0.95)leanCap(a);else if(a.bfill>0.05)say('YOU DUMPED OUT THE BABY BOTTLE');}
+ a.doneId=id;a.doneCB=Math.round((CB.prom||1000)/10*a.bfill);SFX.click();a.bcap='on';if(a.hand==='bcap')a.hand='';return true;}
+function leanTake(a){const id=a.doneId;if(!id)return;a.doneId=null;if(a.bsrc!=='item')takeItem('bbot',1);addItem(id,1);CB[id]=Math.max(CB[id]||0,a.doneCB||0);SFX.box();SFX.ding();
+ a.bfill=0;a.pw={};a.specks=[];a.slosh=0;a.bcap='on';a.bsrc='bbot';a.hasB=inv.bbot>0;}
+function leanEnd(a){leanDropBag(a);leanSync(a);if(a.hasB&&!a.doneId&&a.bfill>=0.95)leanCap(a);if(a.doneId)leanTake(a);else if(a.bfill>0.05)say('YOU DUMPED OUT THE BABY BOTTLE');}
 // pick something from the bag while pouring: a pint goes in your hand, a baby bottle (empty or with drank in it) goes on the ledge
 function leanPick2(a,id,key){
  if(id==='prom'){const j=bagKey.prom.indexOf(key);if(j<0||!(bagAmt.prom[j]>0.0005))return;leanSync(a);a.pk=key;promL=bagAmt.prom[j]*10;a.pcap='on';a.ang=0;a.held=0;SFX.cloth();return;}
  if(id!=='bbot'&&ITEMS[id].t!=='lean')return;
- if(a.hasB){if(a.bfill>=0.95)leanCap(a);else if(a.bfill>0.05){SFX.deny();return;}}
+ if(a.hasB){if(!a.doneId&&a.bfill>=0.95)leanCap(a);if(a.doneId)leanTake(a);else if(a.bfill>0.05){SFX.deny();return;}}
  if(id==='bbot'){if(!inv.bbot)return;a.hasB=true;a.bsrc='bbot';a.bfill=0;a.pw={};}
  else{if(!inv[id])return;takeItem(id,1);const d=ITEMS[id];a.hasB=true;a.bsrc='item';a.bfill=d.lines+(d.heavy?0.5:0);a.pw={};for(const c of d.fl||'')a.pw[c]=0.02;}
  a.bcap='on';a.specks=[];a.slosh=0;if(a.hand==='bcap')a.hand='';SFX.cloth();}
@@ -4794,6 +4796,7 @@ function leanDraw(g){const a=act,TY=LN.TY;
  if(a.pcap==='table')pcapArt(g,a.pcx,TY);
  if(a.bcap==='table'&&a.hasB)bcapArt(g,a.bcx,TY);
  if(a.hasB)babyDraw(g,a);
+ if(a.doneId&&a.t%30<15){const y=TY-6-(a.t*3)%60;R(g,'#fff3b0',LN.BX-LN.HW+3,y,2,1);R(g,'#ffffff',LN.BX-LN.HW+3,y-1,1,1);}
  const p=palmCols();
  if(inv.prom>0){promDraw(g,a);if(a.pcap==='on'){const m=leanMouth(a);pcapArt(g,Math.round(m.x),Math.round(m.y)+3);}
   const co=Math.cos(a.ang),sn=Math.sin(a.ang),hx=a.px+(-31*co-38*sn),hy=a.py+(-31*sn+38*co);g.save();g.scale(3,3);hand3(g,Math.round(hx/3),Math.round(hy/3),true,true);g.restore();}
@@ -4839,7 +4842,7 @@ function actionKey(c){
     if(['Escape','KeyG','KeyE'].includes(c)){closeUI();return;}
     return;
   }
-  if(a.screen==='lean'){if(['Escape','KeyG','KeyE'].includes(c))closeUI();else if(c==='Tab'||c==='KeyI'){if(a.bh)leanDropBag(a);else palmInventory(true);}else if(c==='KeyR'){if(a.bh)a.bh.a=a.bh.a?0:1;else palmInventory(true);}else if(c==='KeyC'){if(a.bfill>=0.95&&leanCap(a))a.bcap='on';}return;}
+  if(a.screen==='lean'){if(['Escape','KeyG','KeyE'].includes(c))closeUI();else if(c==='Tab'||c==='KeyI'){if(a.bh)leanDropBag(a);else palmInventory(true);}else if(c==='KeyR'){if(a.bh)a.bh.a=a.bh.a?0:1;else palmInventory(true);}else if(c==='KeyC'){if(a.bfill>=0.95&&!a.doneId&&leanCap(a))a.bcap='on';}return;}
   if(['KeyG','Escape','Tab','KeyE','KeyI'].includes(c)){closeUI();return;}
   if(a.screen!=='wheel')return;
   if(c==='ArrowLeft'||c==='KeyA')a.choice=-1;
