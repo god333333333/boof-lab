@@ -980,7 +980,7 @@ for(const base of ['xan','xanb']){
   for(let flags=1;flags<8;flags++){
     const o=!!(flags&1),c=!!(flags&2),f=!!(flags&4),id=barId(base,o,c,f);
     const extra=[o&&'OXY',c&&'COKE',f&&'FENT'].filter(Boolean).join('+');
-    ITEMS[id]={...ITEMS[base],n:(base==='xan'?'XAN':'BRAZ')+' +'+extra,d:'MIXED BAR',mixed:true,o,c,f};
+    ITEMS[id]={...ITEMS[base],n:'XAN BAR',d:'2MG BAR. USE IT TO TAKE ONE',mixed:true,o,c,f,tint:(base==='xan'?['#f2f0ea','#e4ecf6','#fafaf6','#e3eaf8','#f4e4e2','#eadcea','#f6e8e0','#e2dce6']:['#e6efdc','#dbe9e4','#eef6e6','#d8e4e2','#ece6d6','#e0dcd8','#eeeada','#d8dcd6'])[flags]};
     mixedBars.push(id);
   }
 }
@@ -990,7 +990,7 @@ function icon(g,id,x,y){ // 16x12 cell
   if(ITEMS[id]?.booze){Bbottle(g,id,x+8,y+10);return}
   if(ITEMS[id]?.bar){
     const d=ITEMS[id];R(g,d.braz?'#a9b5a2':'#b8b7b3',x+2,y+4,12,5);
-    R(g,d.braz?'#e6efdc':d.mixed?'#eeebe2':'#f2f0ea',x+1,y+4,14,4);R(g,'#fffefa',x+2,y+4,12,1);
+    R(g,d.tint||(d.braz?'#e6efdc':'#f2f0ea'),x+1,y+4,14,4);R(g,'#fffefa',x+2,y+4,12,1);
     for(const i of [4,8,11])R(g,d.braz?'#8a9a85':'#999892',x+i,y+5,1,3);
     return;
   }
@@ -3380,7 +3380,7 @@ function pillIcon(g,id){const mg=ITEMS[id].mg,base=(mg===10?[244,170,196]:mg===2
 // Top-down XAN BAR. One logical pixel maps to the same two texture pixels as an M tablet.
 function xanSprite(g,x,y,d){
  const fill=(color,a,b,w,h)=>R(g,color,x+a,y+b,w,h);
- const face=d.braz?'#e6efdc':d.mixed?'#eeebe2':'#f2f0ea',edge=d.braz?'#cfdac6':'#d7d6d0',side=d.braz?'#aab7a3':'#b8b7b3',light=d.braz?'#f6fdf0':'#fffefa';
+ const face=d.tint||(d.braz?'#e6efdc':'#f2f0ea'),edge=d.braz?'#cfdac6':'#d7d6d0',side=d.braz?'#aab7a3':'#b8b7b3',light=d.braz?'#f6fdf0':'#fffefa';
  fill(side,2,2,37,13);fill(side,1,3,39,11);fill(edge,0,3,41,9);
  fill(face,2,0,37,13);fill(face,1,1,39,11);fill(face,0,3,41,7);
  fill(edge,2,12,37,1);fill(d.braz?'#b9c6b2':'#c5c4bf',3,13,35,1);
