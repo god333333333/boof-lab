@@ -992,8 +992,9 @@ for(const k of['m10f','m20f','m30f','k56f']){ITEMS[k].mn=ITEMS[k].n+' (FENT)';IT
 ITEMS.xanb.mn='XAN BAR (BRAZ)';ITEMS.xanb.md='YOU PRESSED THIS WITH BRAZOLAM. THEY GET HOOKED FAST AND THEY DO NOT LAST';ITEMS.xan.md='REAL APROZOLAM 2MG BAR. BUYERS COME BACK, NOBODY DIES';
 ITEMS.buhaf.mn='LACED BUHA';ITEMS.buhaf.md=ITEMS.buhaf.d;ITEMS.buhaf.n=ITEMS.buha.n;ITEMS.buhaf.d=ITEMS.buha.d;
 let promL=10;const leanIds=[],LN_NM={f:'FENT',b:'BRAZ',c:'COKE',o:'OXY',a:'APRO'},LN_K={fent:'f',braz:'b',coke:'c',oxy:'o',alp:'a'};
-for(let L=1;L<=4;L++)for(const h of['','h'])for(let m=0;m<32;m++){let fl='';for(let k=0;k<5;k++)if(m>>k&1)fl+='fbcoa'[k];const id='ln'+L+h+fl,nm='DRANK '+L+' LINE'+(L>1?'S':'');ITEMS[id]={n:nm,t:'lean',lines:L,heavy:!!h,fl,f:fl.includes('f')?1:0,braz:fl.includes('b'),mixed:!!fl.replace(/[fb]/g,''),d:'A BABY BOTTLE OF THE PURPLE. '+L+' LINE'+(L>1?'S':''),mn:nm+(h?' +':'')+(fl?' ('+[...fl].map(c=>LN_NM[c]).join('+')+')':''),md:'YOU POURED THIS'+(h?' HEAVY':'')+'. '+(fl?'THE POWDER MIXED IN. NOBODY CAN SEE IT':'JUST DRANK')};leanIds.push(id);}
-const leanId=(L,h,fl)=>'ln'+L+(h?'h':'')+fl;
+for(let L=0;L<=4;L++)for(const h of['','h'])for(let m=0;m<32;m++){if(!L&&!h)continue;let fl='';for(let k=0;k<5;k++)if(m>>k&1)fl+='fbcoa'[k];const id='ln'+L+h+fl,nm='DRANK '+L+' LINE'+(L>1?'S':'');ITEMS[id]={n:nm,t:'lean',lines:L,heavy:!!h,fl,f:fl.includes('f')?1:0,braz:fl.includes('b'),mixed:!!fl.replace(/[fb]/g,''),d:'A BABY BOTTLE OF THE PURPLE. '+L+' LINE'+(L>1?'S':''),mn:nm+(h?' +':'')+(fl?' ('+[...fl].map(c=>LN_NM[c]).join('+')+')':''),md:'YOU POURED THIS'+(h?' HEAVY':'')+'. '+(fl?'THE POWDER MIXED IN. NOBODY CAN SEE IT':'JUST DRANK')};leanIds.push(id);}
+for(const id of leanIds)if(!ITEMS[id].lines){const fl=ITEMS[id].fl;ITEMS[id].n='DRANK HALF LINE';ITEMS[id].mn='DRANK HALF LINE'+(fl?' ('+[...fl].map(c=>LN_NM[c]).join('+')+')':'');ITEMS[id].d='A BABY BOTTLE WITH HALF A LINE LEFT';}
+const leanId=(L,h,fl)=>'ln'+L+(h?'h':'')+fl,sipK=id=>id==='prom'||!!ITEMS[id]&&ITEMS[id].t==='lean';
 ITEMS.prom={n:'PROMETHAZINE',t:'mat',d:'1 PINT, 10 LINES WHEN FULL. THE % IS WHAT IS LEFT IN IT. PRESS G TO POUR IT INTO A BABY BOTTLE'};
 ITEMS.bbot={n:'BABY BOTTLE',t:'mat',d:'EMPTY. PRESS G AND FILL IT WITH DRANK'};
 const myN=id=>ITEMS[id].mn||ITEMS[id].n,myD=id=>ITEMS[id].md||ITEMS[id].d;
@@ -1004,7 +1005,7 @@ const isRoll=id=>ROLLK.includes(LACEB[id]||id);
 function icon(g,id,x,y){ // 16x12 cell
   if(LACEB[id])id=LACEB[id];
   if(id==='prom'){R(g,'#16161c',x+6,y,4,3);R(g,'#f2f0ea',x+7,y,2,2);R(g,'#16161c',x+4,y+3,8,9);R(g,'#4a1c0a',x+5,y+3,6,8);R(g,'#8a3f1c',x+5,y+3,1,8);R(g,'#f2efe6',x+5,y+6,6,4);R(g,'#f08a2c',x+8,y+7,2,2);R(g,'#c8323a',x+6,y+6,2,1);return;}
-  if(id==='bbot'||ITEMS[id]?.t==='lean'){const L=ITEMS[id].lines||0;R(g,'#16161c',x+6,y,4,2);R(g,'#e8b878',x+7,y,2,2);R(g,'#16161c',x+4,y+2,8,10);R(g,'#4fa8e0',x+5,y+2,6,2);R(g,'#dfe9f2',x+5,y+4,6,7);if(L){const h=Math.min(7,L*2);R(g,'#7d2bbf',x+5,y+11-h,6,h);R(g,'#b06ae8',x+5,y+11-h,6,1);}R(g,'#ffffff',x+5,y+5,1,4);return;}
+  if(id==='bbot'||ITEMS[id]?.t==='lean'){const L=(ITEMS[id].lines||0)+(ITEMS[id].heavy?0.5:0);R(g,'#16161c',x+6,y,4,2);R(g,'#e8b878',x+7,y,2,2);R(g,'#16161c',x+4,y+2,8,10);R(g,'#4fa8e0',x+5,y+2,6,2);R(g,'#dfe9f2',x+5,y+4,6,7);if(L){const h=Math.min(7,L*2);R(g,'#7d2bbf',x+5,y+11-h,6,h);R(g,'#b06ae8',x+5,y+11-h,6,1);}R(g,'#ffffff',x+5,y+5,1,4);return;}
   if(ITEMS[id]?.booze){Bbottle(g,id,x+8,y+10);return}
   if(ITEMS[id]?.bar){
     const d=ITEMS[id];R(g,d.braz?'#a9b5a2':'#b8b7b3',x+2,y+4,12,5);
@@ -1843,6 +1844,12 @@ function fixInv(){const cs=conts();
 }
 function addItem(id,q){inv[id]=(inv[id]||0)+q;fixInv();cache.q=null;}
 function takeItem(id,q){inv[id]=(inv[id]||0)-q;if(inv[id]<=0){delete inv[id];if(P.held===id)setHeld(null);}fixInv();syncMask();cache.q=null;}
+function leanSip(id){const d=ITEMS[id];if(!d||!inv[id])return;let fl='';
+ if(id==='prom'){let key=heldKey(),j=bagKey.prom?bagKey.prom.indexOf(key):-1;if(j<0){j=(bagAmt.prom||[]).findIndex(v=>v>0.004);key=j>=0?bagKey.prom[j]:null;}if(j<0)return;const am=bagAmt.prom[j]-0.05;if(am<=0.004)snCommit({bag:{id:'prom',key,amt:0}});else bagAmt.prom[j]=am;}
+ else{fl=d.fl||'';const left=d.lines+(d.heavy?0.5:0)-0.5,L=Math.floor(left+0.01),nid=left<0.25?'bbot':leanId(L,left-L>=0.4,fl);takeItem(id,1);addItem(nid,1);if(P.held!==id)setHeld(nid);}
+ dose('op',0.07);addEffect('lean',1);P.buzz=Math.min(2700,(P.buzz||0)+400);uses[id]=(uses[id]||0)+1;
+ for(const c of fl){if(c==='f')dose('op',0.17);else if(c==='b'||c==='a'){dose('bz',0.1);addEffect('bar',0.3);}else if(c==='o')dose('op',0.08);else if(c==='c'){dose('ck',0.1);addEffect('rush',0.3);}}
+ SFX.drink();for(let k=0;k<2;k++)part({x:P.x+P.facing*5,y:P.y-19,vx:P.facing*rnd(0,0.5)+rnd(-0.3,0.3),vy:-rnd(0,0.5),g:0.06,drag:0.98,life:rnd(14,26),size:1,color:'#9a45d8'});cache.q=null;}
 function setHeld(id){
   if(id&&P.held===id)id=null;
   P.held=id;const d=id&&ITEMS[id];P.burn=d&&d.hits?(uses[id]||0)/d.hits:0;P.smoking=!!d&&d.t==='smoke';P.hands=!d||d.t!=='gun'&&d.t!=='smoke';P.rel=0;P.inh=0;P.eatT=0;
@@ -2006,7 +2013,8 @@ function updateEnt(e){
   if(e.rel>0){e.rel--;if(e.rel===Math.round(GUN.reload*0.3))SFX.magIn();if(e.rel<=0){e.ammo=GUN.mag;SFX.rack();}}
   if(e.held==='gen5'){if(i.shoot&&e.cd<=0&&e.rel<=0&&!e.trig){if(e.ammo>0)fire(e);else startReload(e);}if(e.ammo<=0&&e.rel<=0&&e.cd<=0)startReload(e);}
   if(e===P&&!e.held&&!e.armHit&&i.shoot&&!e.trig&&!(e.pun>0)&&!tkE){e.pun=14;e.punH=Math.random()<0.5;SFX.sw();}
-  if(e===P){const d=ITEMS[e.held];if(d&&d.t==='food'){if(i.shoot&&!e.trig&&!(e.eatT>0)&&!tkE)e.eatT=40;
+  if(e===P){const d=ITEMS[e.held];if(d&&sipK(e.held)){if(i.shoot&&!e.trig&&!(e.eatT>0)&&!tkE)e.eatT=40;if(e.eatT>0){e.eatT--;if(e.eatT===20)leanSip(e.held);}}
+  else if(d&&d.t==='food'){if(i.shoot&&!e.trig&&!(e.eatT>0)&&!tkE)e.eatT=40;
     if(e.eatT>0){e.eatT--;if(e.eatT===20){const id=e.held,dr=d.booze||(d.water||0)>20;if(d.booze)Bdrink();if(d.food)food=Math.min(100,food+d.food/d.bites);if(d.water)water=Math.min(100,water+d.water/d.bites);if(dr)SFX.drink();else SFX.eat();
       for(let k=0;k<(dr?2:5);k++)part({x:e.x+e.facing*5,y:e.y-19,vx:e.facing*rnd(0,0.6)+rnd(-0.3,0.3),vy:-rnd(0,0.6),g:0.06,drag:0.98,life:rnd(14,26),size:1,color:dr?'#9fd8f0':id==='chips'?'#ffc83d':'#d9a06b'});
       e.landT=e.landMax=10;e.landAmt=0.8;uses[id]=(uses[id]||0)+1;if(uses[id]>=d.bites){uses[id]=0;takeItem(id,1);}}}}else e.eatT=0;}
@@ -2146,11 +2154,12 @@ function pedThink(e){
   }
   if(e.act==='store'||e.act==='smoke'){
     const tx=e.act==='store'?875:e.actX,dx=tx-e.x;
-    if(Math.abs(dx)>3){if(dx>0)i.r=1;else i.l=1;e.dirF=Math.sign(dx);i.ax=e.x+e.dirF*40;i.ay=e.y-17;return;}
+    if(Math.abs(dx)>(e.act==='smoke'&&e.arr?10:3)){e.arr=0;if(dx>0)i.r=1;else i.l=1;e.dirF=Math.sign(dx);i.ax=e.x+e.dirF*40;i.ay=e.y-17;return;}
+    if(e.act==='smoke'){e.arr=1;const o=ents.find(o=>o!==e&&o.type==='ped'&&o.scene===e.scene&&o.act==='smoke'&&Math.abs(o.x-e.x)<9);if(o&&Math.random()<0.02){e.actX=clamp(e.x+(e.x<=o.x?-1:1)*rnd(13,20),40,SC.street.W-40);e.arr=0;}}
     if(e.act==='store'){e.scene='store';e.x=rnd(60,170);e.vx=0;e.away=rnd(400,800);e.act='shop';return;}
     if(!e.smoking){e.smoking=true;e.smokeI=e.smK||0;e.lit=false;e.burn=0;e.lightT=1;e.smW=rnd(50,110);e.smP=0;}
     if(e.lit){
-      if(e.smP>0){i.shoot=true;if(--e.smP<=0){e.burn+=rnd(0.1,0.16)*(e.smK?0.6:1);if(e.smK&&Math.random()<0.35){e.cough=rnd(50,90);e.coughL=1;e.coughC=22;}e.smW=rnd(110,300);const r=Math.random();if(r<0.3)e.dirF=-e.dirF;else if(r<0.55)e.actX=clamp(e.actX+pick([-1,1])*rnd(8,24),700,1060);}}
+      if(e.smP>0){i.shoot=true;if(--e.smP<=0){e.burn+=rnd(0.1,0.16)*(e.smK?0.6:1);if(e.smK&&Math.random()<0.35){e.cough=rnd(50,90);e.coughL=1;e.coughC=22;}e.smW=rnd(110,300);const r=Math.random();if(r<0.3)e.dirF=-e.dirF;else if(r<0.55){const h=e.smHome!=null&&Math.abs(e.smHome-e.actX)<60?e.smHome:(e.smHome=e.actX),nx=clamp(e.actX+pick([-1,1])*rnd(8,24),h-30,h+30);if(!ents.some(o=>o!==e&&o.scene===e.scene&&(o.act==='smoke'||o.act==='sesh'||o.act==='wait')&&Math.abs(o.x-nx)<14)){e.actX=nx;e.arr=0;}}}}
       else if(--e.smW<=0){
         if(e.burn>=0.85){part({x:e.x+e.dirF*6,y:e.y-10,vx:e.dirF*rnd(1.2,2.2),vy:-1.3,g:0.15,drag:0.99,life:260,size:1,color:'#f2f2f2',col:true,bounce:0.25});e.smoking=false;e.act=null;}
         else e.smP=e.smK?rnd(70,130):rnd(50,95);}
@@ -2429,7 +2438,7 @@ function pose(e){
   else if(e.act==='unbox'&&e.ubT<70){gh={x:sh.x+f*5,y:sh.y+3+sq};ga=ik(sh,gh,5,5,-f);const k=Math.min(1,e.ubT/25);oh={x:hangB.x+(sh.x+f*4.5-hangB.x)*k,y:hangB.y+(sh.y+(e.ubT>30?0.5+Math.sin(e.ubT*0.45)*1.2:2)-hangB.y)*k};}
   else if(e===P&&state==='ui'&&uiKind==='phone'&&!e.dead){gh={x:sh.x+f*5,y:sh.y+3+sq};ga=ik(sh,gh,5,5,-f);oh=hangB;head.y+=1;head.x+=f*0.5;}
   else if(e.popT>0&&e!==P){const t=1-e.popT/70,k=t<0.25?t/0.25:t<0.55?1:t<0.75?1-(t-0.55)/0.2:0,ks=k*k*(3-2*k);gh={x:sh.x+f*(5+ks*0.5),y:sh.y+4-ks*8+sq};ga=ik(sh,gh,5,5,-f);oh=hangB;if(t>0.55&&t<0.85){head.x-=f;head.y-=1;}}
-  else if((e===P||e.type==='net')&&ITEMS[e.held]&&ITEMS[e.held].t==='food'){const t=e.eatT>0?1-e.eatT/40:0,k=t<=0?0:t<0.35?t/0.35:t<0.65?1:1-(t-0.65)/0.35,ks=k*k*(3-2*k);gh={x:sh.x+f*(5+ks*(ITEMS[e.held].booze?3:.5)),y:sh.y+4-ks*8+sq};ga=ik(sh,gh,5,5,-f);oh=hangB;}
+  else if((e===P||e.type==='net')&&ITEMS[e.held]&&(ITEMS[e.held].t==='food'||sipK(e.held))){const t=e.eatT>0?1-e.eatT/40:0,k=t<=0?0:t<0.35?t/0.35:t<0.65?1:1-(t-0.65)/0.35,ks=k*k*(3-2*k);gh={x:sh.x+f*(5+ks*(ITEMS[e.held].booze||sipK(e.held)?3:.5)),y:sh.y+4-ks*8+sq};ga=ik(sh,gh,5,5,-f);oh=hangB;}
   else if(!isArmed){if(e.pun>0){const t=1-e.pun/14,k=t<0.35?t/0.35:1-(t-0.35)/0.65,r=3+k*8;gh={x:sh.x+ca*r,y:sh.y+sa*r-1};if(e.punH){ga=ik(sh,{x:sh.x+f*3,y:sh.y+2},5,5,-f);oh=gh;}else{ga=ik(sh,gh,5,5,-f);oh={x:sh.x+f*3,y:sh.y+2};}}else{ga=ik(sh,hangF,5,5,f);oh=hangB;}}
   else if(self){gang=(f>0?Math.PI:0)+f*0.12;gh={x:head.x+f*(8.5+e.recoil*0.4),y:head.y+0.5};ga=ik(sh,gh,5,5,f);oh=hangB;}
   else{
@@ -2931,7 +2940,7 @@ let tkS='hi',tk=null;
 const WANT={joint:0.8,budk:0.7,budz:0.65,coke:.35,fblunt:0.85,fjoint:0.8,oce:0.85,amelt:0.85,pizz:0.85,beeb:0.45,cig:0.12,blunt:0.8,buha:0.85,buhaf:0.85,drang:0.85,bdip:0.85,boub:0.85,bdig:0.85,xan:0.35,xanb:0.35,k56:0.3,k56f:0.3,addy:0.55,m10:0.3,m20:0.3,m30:0.35,m10f:0.3,m20f:0.3,m30f:0.35,bud:0.75,hotdog:0.08,chips:0.08,water:0.1,soda:0.08},DRUG={joint:1,budk:1,budz:1,coke:1,oce:1,amelt:1,pizz:1,blunt:1,buha:1,bud:1,buhaf:1,drang:1,bdip:1,boub:1,bdig:1,k56:1,k56f:1,addy:1,m10:1,m20:1,m30:1,m10f:1,m20f:1,m30f:1,xan:1,xanb:1,fblunt:1,fjoint:1};
 for(const id of mixedBars){SELL[id]=SELL.xan;WANT[id]=WANT.xan;DRUG[id]=1;}
 for(const L in LACEB){WANT[L]=WANT[LACEB[L]];DRUG[L]=1;SELL[L]=SELL[LACEB[L]];}
-for(const id of leanIds){SELL[id]=[160*ITEMS[id].lines,0.5];WANT[id]=0.3;DRUG[id]=1;}
+for(const id of leanIds){SELL[id]=[160*(ITEMS[id].lines||0.5),0.5];WANT[id]=0.3;DRUG[id]=1;}
 const dealCh=()=>tk.ask<=tk.npc?1:tkE&&tkE.hobo?0.02:clamp(1-(tk.ask/tk.npc-1)*1.8,0.03,0.95);
 function paintTalk(){
   const e=tkE,B=$('tkOpts');B.textContent='';if(!e)return;
@@ -3093,7 +3102,7 @@ function blastMenu(){const items=Object.keys(SELL).filter(id=>haveAll(id)&&DRUG[
   SFX.click();say('MENU SENT TO '+n+' CONTACT'+(n===1?'':'S'));if(uiKind==='phone')phGo(phV);}
 function quote(c,id){
   if(!haveAll(id)||c.meet||c.dead)return;
-  const q=buyerQty(c,id,1),unit=dealUnit(c,id,c.hobo),pr=ITEMS[id].t==='lean'&&c.leanQ?Math.max(1,Math.round(unit*Math.min(c.leanQ,ITEMS[id].lines)/ITEMS[id].lines)):unit*q;c.wantQ=0;
+  const q=buyerQty(c,id,1),unit=dealUnit(c,id,c.hobo),pr=ITEMS[id].t==='lean'&&c.leanQ?Math.max(1,Math.round(unit*Math.min(c.leanQ,ITEMS[id].lines||0.5)/(ITEMS[id].lines||0.5))):unit*q;c.wantQ=0;
   if(vibe(c)==='broke'&&Math.random()<0.65){const lp=Math.max(1,Math.round(pr*rnd(0.4,0.7)));c.offer={id,pr:lp,q,hag:0};later(c,pick(TX.broke).replace('$X','$'+lp)+(q>1?' (for '+q+')':''),'quote');return;}
   if(c.bad>=1&&!c.hobo&&Math.random()<0.45){c.offer={id,pr,q,hag:0};later(c,pick(['last batch was trash ngl. $'+pr+' for '+orderLabel(id,q).toLowerCase()+' thats it','ur stuff been mid lately. $'+pr,'$'+pr+'. dont give me that weird stuff again'])+'','quote');return;}
   c.offer={id,pr,q,hag:0};later(c,pick(['i can do $'+pr+' for '+orderLabel(id,q).toLowerCase(),orderLabel(id,q).toLowerCase()+' for $'+pr+'?','$'+pr+' for '+orderLabel(id,q).toLowerCase()+'. we good?']),'quote');
@@ -3166,7 +3175,7 @@ function blackout(){
   ctx.restore();
 }
 // Arcade effect meters. Overlap drives the visuals. The total controls blackouts.
-const effects={rush:0,green:0,bar:0,drink:0,pill:0},gain={rush:32,green:19,bar:32,drink:21,pill:29};
+const effects={rush:0,green:0,bar:0,drink:0,pill:0,lean:0},gain={rush:32,green:19,bar:32,drink:21,pill:29,lean:21};
 let mixLevel=0,odHome=false,overdoseDeath=false;
 // One independent 60 Hz curve per swallowed pill. Other item effects keep their own decay.
 const pillWaves=[],pillScore={bar:0,pill:0},pillPeak=300,pillEnd=1800;
@@ -3232,12 +3241,12 @@ function rushCanvas(q){
   ctx.filter='none';ctx.globalAlpha=.32*q;ctx.globalCompositeOperation='overlay';
   ctx.drawImage(rushNoise,-((tick*11)%32),-((tick*17)%50));ctx.restore();
 }
-function mixFX(){return state==='play'&&!P.dead&&!P.ko?Math.max(mixLevel,pillLevel(),Math.min(.86,effects.rush/130))*fxScale():0;}
+function mixFX(){return state==='play'&&!P.dead&&!P.ko?Math.max(mixLevel,pillLevel(),Math.min(.86,effects.rush/130),Math.min(.75,effects.lean/gain.lean*0.3))*fxScale():0;}
 function mixVision(){
   const k=mixFX();if(k<.01)return;
-  const t=tick/60,green=Math.min(1,effects.green/19),drink=Math.min(1,effects.drink/21);
-  const x=Math.round(k*(4+green*6+drink*9*Math.sin(t*2.2)+3*Math.sin(t*1.4)));
-  const y=Math.round(k*((effects.bar?4:2)*Math.cos(t*1.6)+green*3*Math.sin(t*2)));
+  const t=tick/60,green=Math.min(1,effects.green/19),drink=Math.min(1,effects.drink/21),lean=Math.min(1,effects.lean/42);
+  const x=Math.round(k*(4+green*6+drink*9*Math.sin(t*2.2)+lean*10*Math.sin(t*0.9)+3*Math.sin(t*1.4)));
+  const y=Math.round(k*((effects.bar?4:2)*Math.cos(t*1.6)+green*3*Math.sin(t*2)+lean*3*Math.sin(t*0.7)));
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;
   if(effects.rush>0&&$('fx').style.display==='none')rushCanvas(rushPower()*fxScale());
   if(effects.rush>0){
@@ -3245,9 +3254,10 @@ function mixVision(){
     ctx.globalAlpha=.22*q;ctx.drawImage(ctx.canvas,(1-v)*240,(1-v)*135,480*v,270*v);
     ctx.globalAlpha=.12*q;ctx.fillStyle='#51d9ca';ctx.fillRect(0,0,VW,VH);
   }
-  if(green||drink){
+  if(green||drink||lean){
     ctx.globalAlpha=k*.12*green;ctx.fillStyle='#67e2ab';ctx.fillRect(0,0,VW,VH);
     ctx.globalAlpha=k*.12*drink;ctx.fillStyle='#fc8334';ctx.fillRect(0,0,VW,VH);
+    ctx.globalAlpha=k*.2*lean;ctx.fillStyle='#8a3fd0';ctx.fillRect(0,0,VW,VH);
   }
   ctx.globalAlpha=.34*k;ctx.drawImage(ctx.canvas,x,y);ctx.globalAlpha=.25*k;ctx.drawImage(ctx.canvas,-x,-y);
   ctx.restore();
@@ -3277,7 +3287,7 @@ function tickEffects(){
   let first=0,second=0;
   for(const k in effects){
     const active=pillScore[k]||0;
-    const v=effects[k]=active+Math.max(0,effects[k]-active-gain[k]/(k==='drink'?720:1800));
+    const v=effects[k]=active+Math.max(0,effects[k]-active-gain[k]/(k==='drink'?720:k==='lean'?3600:1800));
     if(v>first){second=first;first=v;}else second=Math.max(second,v);
   }
   const target=Math.min(1,second/18);
@@ -4659,7 +4669,7 @@ function promIcon(g){const r=(c,x,y,w,h)=>R(g,c,x,y,w,h);
  r('#c8323a',16,16,8,1);r('#c8323a',16,17,1,1);
  r('#f08a2c',24,19,6,1);r('#f08a2c',23,20,1,5);r('#f08a2c',24,25,6,1);r('#f08a2c',30,20,1,1);r('#f08a2c',30,24,1,1);
  r('#24242c',16,20,6,1);r('#24242c',16,22,7,1);r('#24242c',16,24,5,1);r('#e0602a',16,27,6,1);}
-function babyIcon(g,id){const r=(c,x,y,w,h)=>R(g,c,x,y,w,h),L=ITEMS[id].lines||0;
+function babyIcon(g,id){const r=(c,x,y,w,h)=>R(g,c,x,y,w,h),L=(ITEMS[id].lines||0)+(ITEMS[id].heavy?0.5:0);
  r(OUT,21,0,6,6);r('#e8b878',22,1,4,5);r('#f6d6a0',22,1,1,4);
  r(OUT,17,5,14,5);r('#4fa8e0',18,6,12,3);r('#8fd0ff',18,6,12,1);r('#2b6fb5',18,8,12,1);
  r(OUT,17,10,14,25);r('#dfe9f2',18,10,12,24);
@@ -4722,7 +4732,8 @@ function leanCap(a){if(!a.hasB||a.bsrc!=='item'&&!inv.bbot){SFX.deny();return fa
  const L=Math.min(4,Math.floor(a.bfill+0.05)),h=a.bfill-L>=0.4,fl=[...'fbcoa'].filter(k=>(a.pw[k]||0)>0.008).join(''),id=leanId(L,h,fl);
  a.doneId=id;a.doneCB=Math.round((CB.prom||1000)/10*a.bfill);SFX.click();a.bcap='on';if(a.hand==='bcap')a.hand='';return true;}
 function leanTake(a){const id=a.doneId;if(!id)return;a.doneId=null;if(a.bsrc!=='item')takeItem('bbot',1);addItem(id,1);CB[id]=Math.max(CB[id]||0,a.doneCB||0);SFX.box();SFX.ding();
- a.bfill=0;a.pw={};a.specks=[];a.slosh=0;a.bcap='on';a.bsrc='bbot';a.hasB=inv.bbot>0;}
+ for(let k=0;k<26;k++)a.fx.push({x:LN.BX+rnd(-14,14),y:LN.TY-rnd(4,60),vx:rnd(-2,2),vy:-rnd(0.5,2.6),l:rnd(24,40)|0,c:pick(['#ffe27a','#fff3b0','#c58af0']),s:2});
+ a.bfill=0;a.pw={};a.specks=[];a.slosh=0;a.bcap='on';a.bsrc='bbot';a.hasB=false;a.bwait=40;}
 function leanEnd(a){leanDropBag(a);leanSync(a);if(a.hasB&&!a.doneId&&a.bfill>=0.95)leanCap(a);if(a.doneId)leanTake(a);else if(a.bfill>0.05)say('YOU DUMPED OUT THE BABY BOTTLE');}
 // pick something from the bag while pouring: a pint goes in your hand, a baby bottle (empty or with drank in it) goes on the ledge
 function leanPick2(a,id,key){
@@ -4732,7 +4743,7 @@ function leanPick2(a,id,key){
  if(id==='bbot'){if(!inv.bbot)return;a.hasB=true;a.bsrc='bbot';a.bfill=0;a.pw={};}
  else{if(!inv[id])return;takeItem(id,1);const d=ITEMS[id];a.hasB=true;a.bsrc='item';a.bfill=d.lines+(d.heavy?0.5:0);a.pw={};for(const c of d.fl||'')a.pw[c]=0.02;}
  a.bcap='on';a.specks=[];a.slosh=0;if(a.hand==='bcap')a.hand='';SFX.cloth();}
-function leanStep(a){a.t++;if(a.msgT>0)a.msgT--;
+function leanStep(a){a.t++;if(a.bwait>0&&--a.bwait===0&&!a.hasB)a.hasB=inv.bbot>0;if(a.msgT>0)a.msgT--;
  const want=a.spc||a.rmb,mx=a.x,my=a.y,tilt=want&&a.pcap!=='on';
  if(want&&a.pcap==='on'&&a.held&&a.t-(a.cw||-99)>90){a.cw=a.t;leanMsg(a,'TAKE THE CAP OFF FIRST',90);SFX.deny();}
  if(a.held){const tx=clamp(mx-a.gx,40,440),ty=clamp(my-a.gy,60,LN.TY-30);a.px+=(tx-a.px)*0.35;a.py+=(ty-a.py)*0.35;}
@@ -4801,7 +4812,7 @@ function leanDraw(g){const a=act,TY=LN.TY;
  if(inv.prom>0){promDraw(g,a);if(a.pcap==='on'){const m=leanMouth(a);pcapArt(g,Math.round(m.x),Math.round(m.y)+3);}
   const co=Math.cos(a.ang),sn=Math.sin(a.ang),hx=a.px+(-31*co-38*sn),hy=a.py+(-31*sn+38*co);g.save();g.scale(3,3);hand3(g,Math.round(hx/3),Math.round(hy/3),true,true);g.restore();}
  for(const d of a.drops){R(g,'#6a1fa8',Math.round(d.x),Math.round(d.y),1,2);R(g,'#b06ae8',Math.round(d.x),Math.round(d.y),1,1);}
- for(const q of a.fx)R(g,q.c,Math.round(q.x),Math.round(q.y),1,1);
+ for(const q of a.fx)R(g,q.c,Math.round(q.x),Math.round(q.y),q.s||1,q.s||1);
  for(const q of a.grains)R(g,q.c,Math.round(q.x),Math.round(q.y),2,2);
  packArt(g,418,212,!a.bh&&!a.hand&&a.pcap!=='on'&&a.bcap!=='on'&&a.t%60<30&&!a.bfill);
  // the right hand: bag, cap, or empty
