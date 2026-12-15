@@ -3650,7 +3650,6 @@ function paintStock(){
     if(hi){pic.className='hi';g.drawImage(cartIcon(id),0,0);}else icon(g,id,0,0);
     const count=amt!=null?Math.round(amt*100)+'%':STK(id)&&inv[id]>1?inv[id]:'';
     slot.dataset.id=id;slot.append(pic,el('em',null,String(count)));box.append(slot);
-    slot.onmouseenter=()=>title.textContent=STRAIN[id]?.n||myN(id);slot.onmouseleave=label;
     slot.onmousedown=ev=>{
       ev.preventDefault();
       if(ev.button===2&&SELLB[id]){
