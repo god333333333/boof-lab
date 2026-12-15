@@ -1,6 +1,6 @@
 # BOOF LAB
 
-Pixel-art browser game. Play it here: https://youdkillyourself-cmd.github.io/boof-lab/
+Pixel-art browser game. Play it here: https://god333333333.github.io/boof-lab/
 
 ## Multiplayer
 
