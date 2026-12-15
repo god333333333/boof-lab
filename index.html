@@ -167,6 +167,10 @@ button,input{font:inherit;color:#fff}
 #lawOpts button{font-size:calc(var(--s)*6px)}
 #tkOpts{position:absolute;left:0;right:0;bottom:calc(var(--s)*54px);display:grid;grid-template-columns:auto auto;justify-content:center;gap:calc(var(--s)*2px);pointer-events:auto;text-shadow:none}
 #tkOpts:empty{display:none}
+#tkOpts .tkAmt{grid-column:1/-1;background:#f4f2fa;border:calc(var(--s)*2px) solid #0b0812;box-shadow:0 calc(var(--s)*2px) 0 #0b0812;color:#16161c;font-size:calc(var(--s)*5px);padding:calc(var(--s)*4px) calc(var(--s)*7px);text-align:center;image-rendering:pixelated}
+#tkOpts .tkAR{display:flex;justify-content:center;align-items:center;gap:calc(var(--s)*3px);margin-top:calc(var(--s)*3px)}
+#tkOpts .tkAI{width:calc(var(--s)*22px);background:#fff;border:calc(var(--s)*2px) solid #0b0812;color:#16161c;font-family:inherit;font-size:calc(var(--s)*6px);text-align:center;padding:calc(var(--s)*1px) 0;outline:none;caret-color:#16161c;border-radius:0}
+#tkOpts .tkAI:focus{border-color:#4d8dff}#tkOpts .tkAM{color:#5a5670}
 
 #tkOpts .tb{background:#8b8b8bf0;border:calc(var(--s)*2px) solid #555;color:#fff;font-family:inherit;font-size:calc(var(--s)*5px);padding:calc(var(--s)*4px) calc(var(--s)*7px);cursor:pointer;text-shadow:none}
 #tkOpts .tb:hover{border-color:#fff;background:#9c9c9cf0}
@@ -2857,10 +2861,20 @@ function paintTalk(){
       if(e.want&&(e.bought||0)<3+Math.floor(reputation(c)/25)){npcSay(pick(['YEAH. WHAT YOU GOT?','DEPENDS. WHAT IS IT?','MAYBE. SHOW ME.']));tkS='what';}else npcSay(pick(['NAH, I AM GOOD.','NO. LEAVE ME ALONE.',"I DON'T DO THAT.",'NOT TODAY.']));SFX.click();});
     add('CHAT',()=>{me(pick(['NICE DAY, HUH?',"HOW'S IT GOING?","WHAT'S GOOD?"]));npcSay(Math.random()<.55?['I GOT THE EARLY SHIFT.','I WORK AT THE '+Bprofile(e).job+'.','MY FRIEND IS ALWAYS LATE.','RAIN MAKES THE BUS LATE.'][Bprofile(e).style]:pick(CHAT));SFX.click();});bye();
   }else if(tkS==='what'){
-    for(const id in SELL)if(inv[id]&&DRUG[id])add(orderLabel(id,buyerQty(c,id)),()=>{me('I GOT A '+ITEMS[id].n+'.');
+    for(const id in SELL)if(inv[id]&&DRUG[id])add(ITEMS[id].n+(inv[id]>1?' ('+inv[id]+')':''),()=>{me('I GOT A '+ITEMS[id].n+'.');
       if(e.no[id]||Math.random()>Math.min(0.95,WANT[id]+(trendM(id)>1?0.15:0))){e.no[id]=true;npcSay(DRUG[id]?pick(['NAH, NOT THAT.','NOT TODAY.']):pick(["I DON'T WANT THAT.",'GOT ANYTHING STRONGER?','THAT IS IT? NAH.']));SFX.deny();}
-      else{const q=buyerQty(c,id),u=dealUnit(c,id,e.hobo),n=q*u;if(u>35&&Math.random()<(HARD(id)?0.35:clamp((u-35)/110,0,0.8))){e.no[id]=true;npcSay(pick(["NAHH IT'S TOO EXPENSIVE. U GOT ANYTHING CHEAPER?","THAT'S TOO MUCH FOR ME. GOT SOMETHING CHEAPER?","NAH I CAN'T AFFORD THAT. ANYTHING CHEAPER?"]));SFX.deny();}else{tk={id,q,npc:n,ask:n,fails:0};npcSay("I'LL GIVE YOU $"+n+(q>1?' FOR '+q:'')+'.');tkS='price';SFX.click();}}});
+      else if(inv[id]>1){tk={id};tkS='amt';npcSay(pick(['HOW MANY YOU GOT?','HOW MUCH YOU TRYNA SELL?','AIGHT. HOW MANY?']));SFX.click();}
+      else offerQ(e,c,id,1);});
     add('NEVERMIND',()=>{tkS='hi';});
+  }else if(tkS==='amt'){const have=inv[tk.id]||0;if(!have){tkS='what';paintTalk();return;}
+    const box=el('div','tkAmt'),row=el('div','tkAR'),inp=document.createElement('input');inp.className='tkAI';inp.inputMode='numeric';inp.maxLength=String(have).length;inp.value='1';inp.spellcheck=false;
+    const fix=()=>{const v=parseInt(inp.value.replace(/\D/g,''),10);inp.value=v>0?String(Math.min(v,have)):'';};
+    const go=()=>{fix();const v=parseInt(inp.value,10);if(!(v>0)){SFX.deny();inp.focus();return;}offerQ(e,c,tk.id,v);if(tkE)paintTalk();};
+    inp.oninput=fix;inp.onmousedown=ev=>ev.stopPropagation();inp.onkeyup=ev=>ev.stopPropagation();
+    inp.onkeydown=ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();go();}else if(ev.key==='Escape'){tkS='what';paintTalk();}else if(ev.key==='ArrowUp'||ev.key==='ArrowDown'){ev.preventDefault();inp.value=String(clamp((parseInt(inp.value,10)||0)+(ev.key==='ArrowUp'?1:-1),1,have));}};
+    row.append(inp,el('span','tkAM','/ '+have));box.append(el('div','tkAL','HOW MUCH OF THAT YOU WANT TO OFFER?'),row);B.appendChild(box);
+    const ok=el('button','tb','OFFER');ok.onclick=()=>{ok.blur();go();};const bk=el('button','tb','BACK');bk.onclick=()=>{bk.blur();tkS='what';paintTalk();};B.append(ok,bk);
+    setTimeout(()=>{inp.focus();inp.select();},0);return;
   }else{
     const st=Math.max(1,Math.round(tk.npc*0.15)),ch=dealCh();
     add('LESS',()=>{tk.ask=Math.max(1,tk.ask-st);SFX.click();});
@@ -2886,10 +2900,16 @@ function repBadge(c){
 }
 function poorItem(id){const d=ITEMS[id];return !!(d.f||d.braz||d.mixed||id==='buhaf');}
 const haveAll=id=>(inv[id]||0)+(stash[id]||0);
+const BULKQ=id=>!!ITEMS[id]&&(ITEMS[id].t==='pill'||!!FULLK[id]);
+function maxQ(e,id){e.mq=e.mq||{};if(!e.mq[id])e.mq[id]=BULKQ(id)?1+(Math.random()*10|0):1+(Math.random()*3|0);return e.mq[id];}
+function offerQ(e,c,id,q){const n2=Math.max(1,Math.min(q,maxQ(e,id),inv[id]||0)),u=dealUnit(c,id,e.hobo),n=n2*u;
+  if(u>35&&Math.random()<(HARD(id)?0.35:clamp((u-35)/110,0,0.8))){e.no[id]=true;tkS='what';npcSay(pick(["NAHH IT'S TOO EXPENSIVE. U GOT ANYTHING CHEAPER?","THAT'S TOO MUCH FOR ME. GOT SOMETHING CHEAPER?","NAH I CAN'T AFFORD THAT. ANYTHING CHEAPER?"]));SFX.deny();return;}
+  tk={id,q:n2,npc:n,ask:n,fails:0};npcSay((n2<q?'I ONLY NEED '+n2+'. ':'')+"I'LL GIVE YOU $"+n+(n2>1?' FOR '+n2:'')+'.');tkS='price';SFX.click();}
 function buyerQty(c,id,all){
   if(!c||poorItem(id))return 1;
   const r=reputation(c);
-  return Math.min(all?haveAll(id):(inv[id]||0),r>=80?3:r>=40?2:1);
+  const have=all?haveAll(id):(inv[id]||0);if(BULKQ(id))return Math.max(1,Math.min(have,1+(Math.random()*10|0)));
+  return Math.min(have,r>=80?3:r>=40?2:1);
 }
 function buyerPrice(c,id){return SELL[id][0]*(1+reputation(c)/400);}
 function orderLabel(id,q){return (q>1?q+'x ':'')+ITEMS[id].n;}
