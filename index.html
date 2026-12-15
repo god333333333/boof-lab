@@ -1636,7 +1636,7 @@ function landFx(e,v){
 }
 function blood(x,y,dx,dy,n,up){if(!CFG.blood)return;for(let i=0;i<n;i++)part({x,y,vx:dx*rnd(0.1,0.5)+rnd(-1.2,1.2),vy:dy*rnd(0.1,0.5)-rnd(0,2)-(up||0)*rnd(0.5,1),g:0.2,drag:0.985,life:rnd(40,80),size:rnd(1,2.6),color:pick(['#c81e32','#9c1226','#e23b4e','#7a0d1c']),col:true,blood:true});}
 function sparks(x,y,n){for(let i=0;i<n;i++)part({x,y,vx:rnd(-2,2),vy:rnd(-2.5,0.5),g:0.18,drag:0.96,life:rnd(6,16),size:1,color:pick(['#ffe27a','#fff','#ff9b5b'])});}
-const haze={store:0,home:0,room:0};const hzKey=()=>typeof vis==='function'&&vis()?scene+'#'+visit:scene;function hzNow(){const k=hzKey(),own=haze[k]||0;if(k===scene)return own;const p=NET.peers[visit];let o=0;try{const a=JSON.parse(p&&p.raw.hz||'[]');o=+a[scene==='home'?0:scene==='room'?1:2]||0;}catch(e){}return Math.max(own,o);}
+const haze={store:0,home:0,room:0,bath:0};const hzKey=()=>typeof vis==='function'&&vis()?scene+'#'+visit:scene;function hzNow(){const k=hzKey(),own=haze[k]||0;if(k===scene)return own;const p=NET.peers[visit];let o=0;try{const a=JSON.parse(p&&p.raw.hz||'[]');o=+a[scene==='home'?0:scene==='room'?1:2]||0;}catch(e){}return Math.max(own,o);}
 function smoke(x,y,vx,vy,big,life){const ind=!cur().out;part({x,y,vx,vy,g:0,drag:1,life:(life||rnd(60,110))*(ind?3.2:1.3),size:rnd(1.6,2.6)*big,grow:0.03*big,color:pick(['#f4f2fa','#e6e3f0','#d5d1e4']),smoke:true,seed:Math.random()*9,age:0});}
 function floatText(x,y,txt,color){part({x,y,vx:0,vy:-0.5,g:0,drag:1,life:70,size:0,txt,color});}
 
@@ -2135,7 +2135,7 @@ function step(){
   for(const e of ents){if(!inScene(e)||e.dead)continue;if(e.type==='ped'){pedThink(e);if(armed()&&!(e.down>0)){const dx=P.x-e.x,i=e.inp;if(Math.abs(dx)<150&&(i.r-i.l)===Math.sign(dx)){i.l=i.r=0;if(e.dir===Math.sign(dx)){e.dir=-e.dir;e.dirF=e.dir;}}}}else if(e.type==='cashier')cashThink(e);}
   for(const e of ents)if(e.type==='net')netSmoke(e);
   for(const e of ents.slice()){if(e.type==='net')continue;if(inScene(e)||e===P)updateEnt(e);else if(e.dead&&e.respawn>0&&--e.respawn<=0)revive(e);}
-  updateBullets();updateParts();updateRags();stepLife();stepPhone();Bmove();haze.store=Math.max(0,haze.store-0.00005);haze.home=Math.max(0,haze.home-0.00004);for(const k in haze)if(k.includes('#'))haze[k]=Math.max(0,haze[k]-0.00004);
+  updateBullets();updateParts();updateRags();stepLife();stepPhone();Bmove();haze.store=Math.max(0,haze.store-0.00005);haze.home=Math.max(0,haze.home-0.00004);haze.bath=Math.max(0,haze.bath-0.00004);for(const k in haze)if(k.includes('#'))haze[k]=Math.max(0,haze[k]-0.00004);
   for(const e of ents)if(e.away>0&&e.scene==='store'&&scene!=='store'&&--e.away<=0){if(e.dead)continue;e.scene='street';e.x=875;e.y=GY;e.act=null;e.dirF=pick([-1,1]);}
   if(armed()&&tick%10===0)for(const e of ents)if(e.type==='ped'&&inScene(e)&&e.panic<=0&&Math.abs(e.x-P.x)<210&&Math.abs(e.y-P.y)<70)startle(e);
   if(tick%60===0){
@@ -4447,7 +4447,7 @@ const NETBAD={type:1,rag:1,auto:1,inp:1,respawn:1,__proto__:1,constructor:1,prot
 const netIn=()=>state==='play'||state==='ui'||state==='pause';
 function netSnap(){const o={};for(const k in P){if(NETBAD[k])continue;const v=P[k],tv=typeof v;if(v===null||tv==='boolean'||tv==='string')o[k]=v;else if(tv==='number'&&isFinite(v))o[k]=Math.round(v*100)/100;}
   o.witness=lawActive()||law.phase==='ask'||law.phase==='tail'?JSON.stringify(law.patrol.filter(e=>!e.dead).map(e=>[Math.round(e.x),Math.round(e.y),e.facing,+e.ph.toFixed(1),+!!e.held,+e.backup,e.mf])):'';
-  o.sips=uses[P.held]||0;o.scene=netScene();o.hz=JSON.stringify([+(haze.home||0).toFixed(2),+(haze.room||0).toFixed(2),0]);o.gr=JSON.stringify(grow.map(p=>[p.s,+(p.g||0).toFixed(2),p.w>0?1:0]));o.pp=own.pill?1:0;o.look=JSON.stringify(P.look);o.iax=Math.round(P.inp.ax);o.iay=Math.round(P.inp.ay);o.rg=ragOn(P)?1:0;return o;}
+  o.sips=uses[P.held]||0;o.scene=netScene();o.hz=JSON.stringify([+(haze.home||0).toFixed(2),+(haze.room||0).toFixed(2),+(haze.bath||0).toFixed(2)]);o.gr=JSON.stringify(grow.map(p=>[p.s,+(p.g||0).toFixed(2),p.w>0?1:0]));o.pp=own.pill?1:0;o.look=JSON.stringify(P.look);o.iax=Math.round(P.inp.ax);o.iay=Math.round(P.inp.ay);o.rg=ragOn(P)?1:0;return o;}
 function netPeer(id){let p=NET.peers[id];if(!p){const e=newEnt('net',cleanLook({}));e.scene='-';e.tx=e.ty=null;p=NET.peers[id]={e,on:false,raw:{}};}return p;}
 function netApply(id,d){const p=netPeer(id),e=p.e;p.on=true;
   for(const k in d){if(NETBAD[k])continue;const v=d[k];p.raw[k]=v;
