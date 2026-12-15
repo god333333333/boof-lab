@@ -16,7 +16,7 @@ body{display:flex;align-items:center;justify-content:center}
 #c{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;cursor:none;background:#3f8fd8}
 canvas{image-rendering:pixelated;image-rendering:crisp-edges}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:auto}
-#stars{display:flex;justify-content:flex-end;gap:calc(var(--s)*1.5px);margin-bottom:calc(var(--s)*1px);filter:drop-shadow(0 calc(var(--s)*1px) 0 rgba(8,6,14,.85))}#stars:empty{display:none}#stars i{position:relative;display:block;width:calc(var(--s)*9px);height:calc(var(--s)*9px);background:rgba(255,255,255,.9);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}#stars i:after{content:'';position:absolute;inset:calc(var(--s)*1.6px);background:rgba(14,12,22,.8);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}#stars i.on:after{background:#fff}#stars.hot i.on:after{animation:starB .6s steps(1) infinite}@keyframes starB{33%{background:#ff4d5e}66%{background:#4d8dff}}
+#stars{display:flex;justify-content:flex-end;gap:calc(var(--s)*1.5px);margin-bottom:calc(var(--s)*1px);filter:drop-shadow(0 calc(var(--s)*1px) 0 rgba(8,6,14,.85))}#stars:empty{display:none}#stars i{display:block;width:calc(var(--s)*11px);height:calc(var(--s)*11px);background:var(--off) 0 0/100% 100% no-repeat;image-rendering:pixelated}#stars i.on{background-image:var(--on)}#stars.hot i.on{animation:starB .6s steps(1) infinite}@keyframes starB{0%{background-image:var(--on)}33%{background-image:var(--red)}66%{background-image:var(--blue)}}
 #hud{position:absolute;inset:0;pointer-events:none;font-size:calc(var(--s)*5px);text-shadow:calc(var(--s)*1px) calc(var(--s)*1px) 0 #0b0812}
 .hide{display:none!important}
 .tl,.tr{position:absolute;top:calc(var(--s)*6px);display:flex;flex-direction:column;gap:calc(var(--s)*3px)}
@@ -5614,7 +5614,14 @@ const SENTENCE=60*60;
 const custody={cell:1,jail:1,chow:1};
 let law;
 const STAR={n:0,t:0};
-function starHud(){const s=$('stars');if(!s)return;const hot=['stop','fight','cuff','tail'].includes(law.phase);s.classList.toggle('hot',hot&&STAR.n>0);if(s.dataset.n===String(STAR.n))return;s.dataset.n=String(STAR.n);s.replaceChildren();if(!STAR.n)return;for(let k=0;k<5;k++)s.appendChild(el('i',k<STAR.n?'on':null));}
+const STARM=['....#....','...###...','...###...','#########','.#######.','..#####..','..#####..','.###.###.','.##...##.'];
+function starArt(fill,lite,edge){const c=document.createElement('canvas');c.width=c.height=11;const g=c.getContext('2d'),M=(x,y)=>x>=0&&y>=0&&x<9&&y<9&&STARM[y][x]==='#';
+  for(let y=-1;y<10;y++)for(let x=-1;x<10;x++){let col=null;
+    if(M(x,y)){const e=!M(x-1,y)||!M(x+1,y)||!M(x,y-1)||!M(x,y+1);col=edge&&e?edge:fill;if(!edge&&lite&&(!M(x,y-1)||!M(x-1,y)))col=lite;if(!edge&&(!M(x+1,y)||!M(x,y+1))&&!(!M(x,y-1)||!M(x-1,y)))col=shade(fill,-38);}
+    else{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(M(x+dx,y+dy))col='#0b0812';}
+    if(col){g.fillStyle=col;g.fillRect(x+1,y+1,1,1);}}
+  return 'url('+c.toDataURL()+')';}
+function starHud(){const s=$('stars');if(!s)return;if(!s.dataset.art){s.dataset.art=1;s.style.setProperty('--off',starArt('#1a1724',null,'#e8e6f0'));s.style.setProperty('--on',starArt('#f4f2fa','#ffffff'));s.style.setProperty('--red',starArt('#ff4d5e','#ff9aa4'));s.style.setProperty('--blue',starArt('#4d8dff','#9cc0ff'));}const hot=['stop','fight','cuff','tail'].includes(law.phase);s.classList.toggle('hot',hot&&STAR.n>0);if(s.dataset.n===String(STAR.n))return;s.dataset.n=String(STAR.n);s.replaceChildren();if(!STAR.n)return;for(let k=0;k<5;k++)s.appendChild(el('i',k<STAR.n?'on':null));}
 function crime(n,cap,msg){if(law.jail||P.dead||P.cuffed)return;STAR.t=0;if(STAR.n>=cap)return;const was=STAR.n;STAR.n=Math.min(5,cap,STAR.n+n);if(STAR.n>was){noise(0.12,900,0.08,'bandpass');if(msg)say(msg+' - WANTED '+STAR.n+' STAR'+(STAR.n>1?'S':''));}starHud();}
 function starStep(){
   if(law.jail||P.dead){if(STAR.n){STAR.n=0;STAR.t=0;}starHud();return;}
