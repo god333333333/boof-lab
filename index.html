@@ -761,6 +761,7 @@ button,input{font:inherit;color:#fff}
   <div id="ov" class="scr hide"><div class="pm">
     <div class="pt">PAUSED</div>
     <button class="mb go" id="bRes"><i data-ic="play"></i><span>RESUME</span></button>
+    <button class="mb" id="bInvite"><i data-ic="mp"></i><span>MULTIPLAYER</span></button>
     <button class="mb" id="bOpt"><i data-ic="gear"></i><span>SETTINGS</span></button>
     <button class="mb red" id="bExit"><i data-ic="exit"></i><span>EXIT TO MAIN SCREEN</span></button>
     <div id="exitW"></div>
@@ -2620,8 +2621,11 @@ $('bPlay').onclick=()=>{initAudio();paintWorlds();setState('worlds');};
 $('bTurn').onclick=()=>{pvF=-pvF;SFX.click();};
 $('bRand').onclick=()=>{Object.assign(MYLOOK,randomLook());buildRows();SFX.sw();};
 $('bDone').onclick=()=>{try{localStorage.setItem('sb_look2',JSON.stringify(MYLOOK));}catch(e){}if(AC&&AC.state==='suspended')AC.resume().catch(()=>{});resetWorld();curW=newW;NET.cs=null;setState('play');saveWorld();wakeHome();say('YOU WOKE UP IN YOUR ROOM. GRAB FOOD AND WATER AT THE STORE');};
-$('bMp').onclick=()=>{initAudio();setState('mp');mpPaint();};
-$('bBack').onclick=()=>setState('menu');$('bCBack').onclick=()=>{SFX.click();setState('menu');};
+$('bMp').onclick=()=>{initAudio();mpGame=false;setState('mp');mpPaint();};
+let mpGame=false;const freeW=()=>{for(let n=0;n<10;n++)if(!readWorld(n))return n;return null;};
+function joinCustom(){newW=freeW();MYLOOK.mask=false;buildRows();setState('custom');}
+$('bInvite').onclick=()=>{initAudio();SFX.click();mpGame=true;setState('mp');mpPaint();};
+$('bBack').onclick=()=>{if(mpGame){SFX.click();setState('pause');}else setState('menu');};$('bCBack').onclick=()=>{SFX.click();setState('menu');};
 const MIC={play:g=>{for(let i=0;i<5;i++)R(g,'#ffffff',3+i,1+i,2,10-2*i);},
  mp:g=>{R(g,'#9fd8f0',1,2,4,3);R(g,'#9fd8f0',0,6,6,5);R(g,'#ffe27a',7,1,4,4);R(g,'#ffe27a',6,6,6,6);},
  gear:g=>{R(g,'#c9ced8',4,0,4,12);R(g,'#c9ced8',0,4,12,4);R(g,'#c9ced8',2,2,8,8);R(g,'#2b2b33',4,4,4,4);},
@@ -2654,7 +2658,7 @@ function openOpt(){initAudio();optFrom=state;paintOpt();show('opt');SFX.click();
 function optBack(){waitBind=null;show(optFrom==='pause'?'ov':'menu');SFX.click();}
 $('bSet').onclick=openOpt;$('bOpt').onclick=openOpt;$('optBack').onclick=optBack;
 $('optDef').onclick=()=>{Object.assign(CFG,{vol:8,snd:true,fx:2,mb:0,fps:2,shake:true,blood:true,hud:true,hl:true});saveCfg();paintOpt();BIND={};saveBind();paintKeys();SFX.click();};
-$('bExit').onclick=()=>{state='pause';saveWorld();curW=null;exitArm=0;$('exitW').textContent='';Object.assign(P,{fent:0,ko:0,wake:0});resetWorld();stageMenu();setState('menu');};
+$('bExit').onclick=()=>{mpGame=false;state='pause';saveWorld();curW=null;exitArm=0;$('exitW').textContent='';Object.assign(P,{fent:0,ko:0,wake:0});resetWorld();stageMenu();setState('menu');};
 applyCfg();
 {const smC=$('mSmoke'),smG=smC.getContext('2d'),puffs=[],mgG=$('mGuyC').getContext('2d');mgG.imageSmoothingEnabled=false;
  const mguy=newEnt('ped',cleanLook({skin:2,hair:9,hairc:0,beard:1,face:0,shirt:3,pants:1,pantc:0,shoe:1}));mguy.look.red=true;let jolt=0,sayT=0,lastT=0;
@@ -4475,7 +4479,7 @@ function mpPaint(){const b=NET.b,st=NET.st,ok=!!(b&&st&&st.ready),inL=!!NET.code
   $('mpS').className=ok?'ok':(b&&!st?'':'bad');
   {const L=$('mpPl');L.textContent='';const me=st&&st.userId,ids=NET.mem.length?NET.mem:(me?[me]:[]);let n=1;for(let q=0;q<4;q++){const id=ids[q],r=el('div','mpR'+(id?'':' em'));r.append(el('i',null,id?''+(q+1):''),el('span',null,id?(id===me?'YOU'+(NET.host?'  (HOST)':''):'PLAYER '+(++n)):'OPEN SLOT'));L.appendChild(r);}}
   $('mpO').textContent=inL?(NET.opt.apt?'OWN APARTMENTS':'SHARED APARTMENT')+'  /  '+(NET.opt.bal?'OWN MONEY':'SHARED MONEY'):'';
-  $('mpCodeV').textContent=inL?NET.code:'';$('mpS').style.display=inL?'none':'';(inL?$('mpB').lastElementChild:$('mpBk')).appendChild($('bBack'));$('mpBk').style.display=inL?'none':'';$('mpN').textContent=inL?'PLAYERS '+Math.max(1,NET.mem.length)+' / 4':'';}
+  $('mpCodeV').textContent=inL?NET.code:'';$('mpS').style.display=inL?'none':'';(inL?$('mpB').lastElementChild:$('mpBk')).appendChild($('bBack'));$('mpBk').style.display=inL?'none':'';$('mpN').textContent=inL?'PLAYERS '+Math.max(1,NET.mem.length)+' / 4':'';if(typeof mpGame!=='undefined'){$('bMpGo').firstElementChild.textContent=mpGame?'BACK TO GAME':NET.code&&!NET.host?'MAKE YOUR CHARACTER':'PLAY';$('bBack').firstElementChild.textContent=mpGame?'BACK TO GAME':'BACK';$('bBack').style.display=mpGame&&inL?'none':'';}}
 function mpDo(fn,wait){if(NET.busy||!NET.b)return;NET.busy=true;NET.msg=wait;mpPaint();
   fn().then(r=>{NET.code=r&&r.code||null;NET.msg='';},e=>{NET.msg=String(e&&e.message||e).toUpperCase();}).then(()=>{NET.busy=false;if(!NET.code){for(const id in NET.peers)netDrop(id);NET.mem=[];NET.host=false;if(NET.ownCash!=null){cash=NET.ownCash;NET.ownCash=null;}NET.cs=null;}mpPaint();});}
 function netInit(b){NET.b=b;if(!b){mpPaint();return;}
@@ -4483,10 +4487,10 @@ function netInit(b){NET.b=b;if(!b){mpPaint();return;}
   b.status().then(s=>{NET.st=s;mpPaint();},()=>{});mpPaint();}
 $('bMkL').onclick=()=>{SFX.click();NET.host=true;mpDo(()=>NET.b.create(),'CREATING LOBBY...');};
 $('bOA').onclick=()=>{SFX.click();NET.opt.apt=!NET.opt.apt;mpPaint();};$('bOB').onclick=()=>{SFX.click();NET.opt.bal=!NET.opt.bal;mpPaint();};
-$('bJoinL').onclick=()=>{SFX.click();const c=$('mpCode').value.trim();if(c.length!==5){NET.msg='THE CODE IS 5 CHARACTERS';mpPaint();return;}NET.host=false;mpDo(()=>NET.b.join(c),'JOINING...');};
+$('bJoinL').onclick=()=>{SFX.click();const c=$('mpCode').value.trim();if(c.length!==5){NET.msg='THE CODE IS 5 CHARACTERS';mpPaint();return;}NET.host=false;mpDo(()=>NET.b.join(c).then(r=>{setTimeout(()=>{if(state!=='mp'||!NET.code)return;if(mpGame)setState('play');else joinCustom();},500);return r;}),'JOINING...');};
 $('mpCode').addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter')$('bJoinL').onclick();});
 $('bMpLeave').onclick=()=>{SFX.click();mpDo(()=>NET.b.leave().then(()=>null),'LEAVING...');};
-$('bMpGo').onclick=()=>$('bPlay').onclick();
+$('bMpGo').onclick=()=>{if(mpGame){SFX.click();setState('play');return;}if(NET.code&&!NET.host){SFX.click();joinCustom();return;}$('bPlay').onclick();};
 $('bCopy').onclick=()=>{SFX.click();try{navigator.clipboard.writeText(NET.code||'');$('bCopy').firstChild.textContent='COPIED';setTimeout(()=>{$('bCopy').firstChild.textContent='COPY';},1200);}catch(e){}};
 netInit(window.NETB||null);
 
