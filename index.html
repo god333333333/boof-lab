@@ -2624,7 +2624,8 @@ $('bMp').onclick=()=>{initAudio();setState('mp');mpPaint();};
 let mpLoad=null;const freeW=()=>{for(let n=0;n<10;n++)if(!readWorld(n))return n;return null;};
 function joinCustom(){if(state!=='mp')return;mpLoad=null;newW=freeW();MYLOOK.mask=false;buildRows();setState('custom');}
 function hostPick(n,had){mpLoad=had?n:null;newW=n;if(had){const L=cleanLook((readWorld(n)||{}).look||{});for(const k in MYLOOK)delete MYLOOK[k];Object.assign(MYLOOK,L);}
-  MYLOOK.mask=false;buildRows();setState('custom');netAll({t:'go'});}
+  MYLOOK.mask=false;buildRows();setState('custom');mpStarted=true;netAll({t:'go'});}
+let mpStarted=false;setInterval(()=>{if(!NET.code||!NET.host){mpStarted=false;return;}if(mpStarted)netAll({t:'go'});},2000);
 $('bBack').onclick=()=>setState('menu');$('bCBack').onclick=()=>{SFX.click();setState('menu');};
 const MIC={play:g=>{for(let i=0;i<5;i++)R(g,'#ffffff',3+i,1+i,2,10-2*i);},
  mp:g=>{R(g,'#9fd8f0',1,2,4,3);R(g,'#9fd8f0',0,6,6,5);R(g,'#ffe27a',7,1,4,4);R(g,'#ffe27a',6,6,6,6);},
@@ -4459,7 +4460,6 @@ function netMembers(m){const was=NET.mem.length;NET.mem=m||[];NET.last=null;cons
   let n=2;for(const id of NET.mem)if(id!==me)netPeer(id).e.tag='P'+(n++);
   if(!was&&NET.mem.length>1&&!NET.host&&(state==='play'||state==='ui')){wakeHome();say('YOU WOKE UP IN YOUR ROOM. YOUR DOOR IS 1'+'ABCD'[mySlot()]+' IN THE HALLWAY');}
   netOpt();NET.cs=null;
-  if(NET.host&&netIn()&&NET.mem.length>was)setTimeout(()=>netAll({t:'go'}),600);
   if(netIn()&&was&&NET.mem.length!==was)say(NET.mem.length>was?'A PLAYER JOINED':'A PLAYER LEFT');
   mpPaint();}
 function netFrame(t){const b=NET.b;if(!b||!NET.code)return;const on=netIn();
