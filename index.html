@@ -174,7 +174,8 @@ button,input{font:inherit;color:#fff}
 #lawOpts .escO i{display:block;height:100%;width:20%;background:linear-gradient(90deg,#e04848,#ffd24a 60%,#5fe08a);box-shadow:inset 0 calc(var(--s)*1px) 0 #ffffff55}
 #lawOpts .escK{display:flex;justify-content:center;gap:calc(var(--s)*6px);margin-top:calc(var(--s)*3px)}
 #lawOpts .escK b{display:inline-block;width:calc(var(--s)*11px);padding:calc(var(--s)*1px) 0;background:#8b8b8b;border:calc(var(--s)*2px) solid #555;box-shadow:0 calc(var(--s)*2px) 0 #333;font-weight:normal}
-#lawOpts .escK b.on{background:#fff;color:#16161c;transform:translateY(calc(var(--s)*2px));box-shadow:none}
+#lawOpts .escK b.nx{background:#ffd24a;color:#16161c;border-color:#b8860b}
+.escK b.on{background:#fff;color:#16161c;transform:translateY(calc(var(--s)*2px));box-shadow:none}
 #tkOpts .tkAmt{grid-column:1/-1;background:#f4f2fa;border:calc(var(--s)*2px) solid #0b0812;box-shadow:0 calc(var(--s)*2px) 0 #0b0812;color:#16161c;font-size:calc(var(--s)*4px);padding:calc(var(--s)*3px) calc(var(--s)*5px);text-align:center;image-rendering:pixelated}
 #tkOpts .tkAR{display:flex;justify-content:center;align-items:center;gap:calc(var(--s)*3px);margin-top:calc(var(--s)*3px)}
 #tkOpts .tkAI{width:calc(var(--s)*20px);background:#fff;border:calc(var(--s)*2px) solid #0b0812;color:#16161c;font-family:inherit;font-size:calc(var(--s)*5px);text-align:center;padding:calc(var(--s)*1px) 0;outline:none;caret-color:#16161c;border-radius:0}
@@ -1769,9 +1770,9 @@ function drawTraffic(){
 const HANGS=[[875,170],[1530,78],[RALFD,150]];
 function hangNear(x){let b=null,bd=1e9;for(const h of HANGS){const d=Math.abs(x-h[0]);if(d<bd){bd=d;b=h;}}return bd<480?b:null;}
 const HANGTALK=['NAH FR?','BRO SAID WHAT','LAST NIGHT WAS CRAZY','PASS IT','YOU SEE THAT?','LMAOOO','WHO GOT A LIGHTER?','SHE LEFT ME ON READ','MY BOSS IS A CLOWN','ONE MORE THEN I DIP','THIS ONE HITS','WHERE THE PARTY AT?','I SWEAR TO GOD','NO WAY BRO','HE OWES ME TEN BUCKS','IT IS WHAT IT IS','RENT IS CRAZY BRO','WE OUTSIDE','HOLD ON MY MOM CALLING','BRO IS NOT REAL'];
-function hangSpot(h){for(let n=0;n<12;n++){const x=h[0]+pick([-1,1])*rnd(22,h[1]);if(!ents.some(o=>(o.act==='smoke'||o.act==='sesh'||o.act==='wait')&&Math.abs(o.actX-x)<(h===HANGS[1]?16:34)))return x;}return h[0]+pick([-1,1])*rnd(22,h[1]);}
-function clubCrowd(){const m=ents.filter(e=>e.clubG&&!e.dead&&ents.includes(e));if(m.length){if((m[0].clubT-=60)<=0||m.some(e=>e.act!=='blink'||e.panic>0||e.down>0)){for(const e of m){e.clubG=0;if(e.act==='blink'){e.act=null;e.grp=null;e.smoking=false;}}}return;}if(Math.random()>0.15||scene==='street'&&Math.abs(P.x-1600)<240)return;const G={m:[],who:0,ph:0,t:0},si=CARTS[pick(Object.keys(CARTS))].si,n=2+(Math.random()*2|0);for(let k=0;k<n;k++){const x=1586+k*13,e=spawnPed(x);e.scene='street';e.dirF=k%2?-1:1;e.act='blink';e.bo=0;e.hx=x;e.grp=G;G.m.push(e);e.smokeI=si;e.smoking=false;e.lit=true;e.clubG=1;}G.m[0].clubT=rnd(7200,14400);}
-function smokeSpot(){for(let n=0;n<12;n++){const x=875+pick([-1,1])*rnd(26,170);if(!ents.some(o=>(o.act==='smoke'||o.act==='sesh'||o.act==='wait')&&Math.abs(o.actX-x)<34))return x;}return 875+pick([-1,1])*rnd(26,170);}
+function hangSpot(h){for(let n=0;n<12;n++){const x=h[0]+pick([-1,1])*rnd(22,h[1]);if(!ents.some(o=>(o.act==='smoke'||o.act==='sesh'||o.act==='wait')&&Math.abs(o.actX-x)<(h===HANGS[1]?16:34)||o.act==='blink'&&Math.abs(o.x-x)<24))return x;}return h[0]+pick([-1,1])*rnd(22,h[1]);}
+function clubCrowd(){const m=ents.filter(e=>e.clubG&&!e.dead&&ents.includes(e));if(m.length){if((m[0].clubT-=60)<=0||m.some(e=>e.act!=='blink'||e.panic>0||e.down>0)){for(const e of m){e.clubG=0;if(e.act==='blink'){e.act=null;e.grp=null;e.smoking=false;}}}return;}if(Math.random()>0.15||scene==='street'&&Math.abs(P.x-1600)<240||ents.some(o=>o.type==='ped'&&o.scene==='street'&&!o.dead&&Math.abs(o.x-1600)<45))return;const G={m:[],who:0,ph:0,t:0},si=CARTS[pick(Object.keys(CARTS))].si,n=2+(Math.random()*2|0);for(let k=0;k<n;k++){const x=1580+k*20,e=spawnPed(x);e.scene='street';e.dirF=k%2?-1:1;e.act='blink';e.bo=0;e.hx=x;e.grp=G;G.m.push(e);e.smokeI=si;e.smoking=false;e.lit=true;e.clubG=1;}G.m[0].clubT=rnd(2400,4800);}
+function smokeSpot(){for(let n=0;n<12;n++){const x=875+pick([-1,1])*rnd(26,170);if(!ents.some(o=>(o.act==='smoke'||o.act==='sesh'||o.act==='wait')&&Math.abs(o.actX-x)<34||o.act==='blink'&&Math.abs(o.x-x)<24))return x;}return 875+pick([-1,1])*rnd(26,170);}
 function spawnPed(x){const e=newEnt('ped',randomLook());e.x=x;e.y=GY;e.wS=e.maxS=rnd(0.38,0.62);e.fighter=e.look&&e.look.g===0&&Math.random()<0.5;e.dirF=pick([-1,1]);ents.push(e);return e;}
 function ubStart(e,id){if(!FULLK[id])return;e.ub=id;e.ubT=0;e.ubL=rnd(70,130);e.act='unbox';e.smoking=false;}
 function stageMenu(){ents=[P];P.hid=true;menuT=0;menuK=0;scene='street';P.scene='street';clockT=DAYT*0.2;
@@ -2155,11 +2156,11 @@ function pedThink(e){
   if(e.act==='store'||e.act==='smoke'){
     const tx=e.act==='store'?875:e.actX,dx=tx-e.x;
     if(Math.abs(dx)>(e.act==='smoke'&&e.arr?10:3)){e.arr=0;if(dx>0)i.r=1;else i.l=1;e.dirF=Math.sign(dx);i.ax=e.x+e.dirF*40;i.ay=e.y-17;return;}
-    if(e.act==='smoke'){e.arr=1;const o=ents.find(o=>o!==e&&o.type==='ped'&&o.scene===e.scene&&o.act==='smoke'&&Math.abs(o.x-e.x)<9);if(o&&Math.random()<0.02){e.actX=clamp(e.x+(e.x<=o.x?-1:1)*rnd(13,20),40,SC.street.W-40);e.arr=0;}}
+    if(e.act==='smoke'){e.arr=1;const o=ents.find(o=>o!==e&&o.type==='ped'&&o.scene===e.scene&&(o.act==='smoke'||o.act==='sesh'||o.act==='blink')&&Math.abs(o.x-e.x)<14);if(o&&Math.random()<0.03){e.actX=clamp(e.x+(e.x<=o.x?-1:1)*rnd(16,24),40,SC.street.W-40);e.arr=0;}}
     if(e.act==='store'){e.scene='store';e.x=rnd(60,170);e.vx=0;e.away=rnd(400,800);e.act='shop';return;}
     if(!e.smoking){e.smoking=true;e.smokeI=e.smK||0;e.lit=false;e.burn=0;e.lightT=1;e.smW=rnd(50,110);e.smP=0;}
     if(e.lit){
-      if(e.smP>0){i.shoot=true;if(--e.smP<=0){e.burn+=rnd(0.1,0.16)*(e.smK?0.6:1);if(e.smK&&Math.random()<0.35){e.cough=rnd(50,90);e.coughL=1;e.coughC=22;}e.smW=rnd(110,300);const r=Math.random();if(r<0.3)e.dirF=-e.dirF;else if(r<0.55){const h=e.smHome!=null&&Math.abs(e.smHome-e.actX)<60?e.smHome:(e.smHome=e.actX),nx=clamp(e.actX+pick([-1,1])*rnd(8,24),h-30,h+30);if(!ents.some(o=>o!==e&&o.scene===e.scene&&(o.act==='smoke'||o.act==='sesh'||o.act==='wait')&&Math.abs(o.x-nx)<14)){e.actX=nx;e.arr=0;}}}}
+      if(e.smP>0){i.shoot=true;if(--e.smP<=0){e.burn+=rnd(0.1,0.16)*(e.smK?0.6:1);if(e.smK&&Math.random()<0.35){e.cough=rnd(50,90);e.coughL=1;e.coughC=22;}e.smW=rnd(110,300);const r=Math.random();if(r<0.3)e.dirF=-e.dirF;else if(r<0.55){const h=e.smHome!=null&&Math.abs(e.smHome-e.actX)<60?e.smHome:(e.smHome=e.actX),nx=clamp(e.actX+pick([-1,1])*rnd(8,24),h-30,h+30);if(!ents.some(o=>o!==e&&o.scene===e.scene&&(o.act==='smoke'||o.act==='sesh'||o.act==='wait'||o.act==='blink')&&Math.abs(o.x-nx)<18)){e.actX=nx;e.arr=0;}}}}
       else if(--e.smW<=0){
         if(e.burn>=0.85){part({x:e.x+e.dirF*6,y:e.y-10,vx:e.dirF*rnd(1.2,2.2),vy:-1.3,g:0.15,drag:0.99,life:260,size:1,color:'#f2f2f2',col:true,bounce:0.25});e.smoking=false;e.act=null;}
         else e.smP=e.smK?rnd(70,130):rnd(50,95);}
@@ -6060,15 +6061,18 @@ function patrolEnd(){ESC.on=0;
 }
 const ESC={on:0,v:0,last:'',t:0,dr:0.5};
 function escStart(){Object.assign(ESC,{on:1,v:20,last:'',t:0,dr:0.5+STAR.n*0.06});const box=$('lawOpts');box.replaceChildren();
-  const w=el('div','escB');w.innerHTML='<div class="escT">BREAK FREE! MASH A + D</div><div class="escO"><i id="escF"></i></div><div class="escK"><b id="escA">A</b><b id="escD">D</b></div>';
+  const w=el('div','escB');w.innerHTML='<div class="escT" id="escT">GET READY... 3</div><div class="escO"><i id="escF"></i></div><div class="escK"><b id="escA">A</b><b id="escD">D</b></div>';
   w.onmousedown=ev=>{ev.stopPropagation();const r=w.getBoundingClientRect();escKey(ev.clientX<r.left+r.width/2?'a':'d');};box.appendChild(w);lawSay(law.patrol[0],'HOLD STILL!',80);}
-function escKey(k){if(!ESC.on)return;if(k===ESC.last){ESC.v=Math.max(1,ESC.v-4);SFX.deny();return;}ESC.last=k;ESC.v+=7;SFX.click();
+function escKey(k){if(!ESC.on||ESC.t<90)return;if(k===ESC.last){ESC.v=Math.max(1,ESC.v-4);SFX.deny();return;}ESC.last=k;ESC.v+=9;SFX.click();
   const b=$(k==='a'?'escA':'escD');if(b){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),90);}shake=Math.max(shake,0.6);}
-function escStep(){ESC.t++;ESC.v-=ESC.dr+ESC.t*0.0008;const f=$('escF');if(f)f.style.width=clamp(ESC.v,0,100)+'%';
+function escStep(){ESC.t++;const I=90,pre=ESC.t<I,T=$('escT');if(T){const s=pre?'GET READY... '+Math.ceil((I-ESC.t)/30):'A D A D - MASH FAST!';if(T.textContent!==s)T.textContent=s;}
+  const nx=pre?((ESC.t/15|0)%2?'d':'a'):(ESC.last==='a'?'d':'a');for(const k of['a','d']){const b=$(k==='a'?'escA':'escD');if(b)b.classList.toggle('nx',k===nx);}
+  if(pre){const f=$('escF');if(f)f.style.width=clamp(ESC.v,0,100)+'%';return;}
+  ESC.v-=ESC.dr+(ESC.t-I)*0.0007;const f=$('escF');if(f)f.style.width=clamp(ESC.v,0,100)+'%';
   if(ESC.v>=100){ESC.on=0;$('lawOpts').replaceChildren();P.cuffed=false;const lead=law.patrol[0];
     for(const e of law.patrol)if(!e.dead&&Math.abs(e.x-P.x)<70){const sd=e.x<P.x?-1:1;knock(e,sd*3,2.2,150);e.held='gen5';}
     law.phase='stop';law.time=0;law.far=false;crime(1,5,'RESISTING ARREST');say('YOU BROKE FREE! RUN!');SFX.sw();if(lead)lawSay(lead,'HEY! GET BACK HERE!',140);return;}
-  if(ESC.v<=0||ESC.t>=330){ESC.on=0;$('lawOpts').replaceChildren();law.time=40;if(law.patrol[0])lawSay(law.patrol[0],'NICE TRY.',90);SFX.deny();}}
+  if(ESC.v<=0||ESC.t>=630){ESC.on=0;$('lawOpts').replaceChildren();law.time=40;if(law.patrol[0])lawSay(law.patrol[0],'NICE TRY.',90);SFX.deny();}}
 addEventListener('keydown',ev=>{if(!ESC.on)return;const c=ev.code;if(c==='KeyA'||c==='ArrowLeft'){if(!ev.repeat)escKey('a');}else if(c==='KeyD'||c==='ArrowRight'){if(!ev.repeat)escKey('d');}else if(c==='Escape'||c==='Tab'||c==='KeyI'||c==='ArrowUp'){}else return;ev.preventDefault();ev.stopImmediatePropagation();},true);
 const lawActive=()=>['stop','fight','cuff'].includes(law.phase);
 function watchSale(id){
@@ -6120,7 +6124,7 @@ function patrolStep(){
   law.time++;
   if(law.phase==='walk'&&law.time>law.span){patrolEnd();return;}
   if(law.phase==='cuff'){
-    if(!law.tried&&law.time>=20){law.tried=1;escStart();}
+    if(!law.tried&&law.time>=40){law.tried=1;escStart();}
     if(ESC.on){escStep();return;}
     if(law.time>=90)bookPlayer();
     return;
