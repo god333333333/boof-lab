@@ -167,6 +167,13 @@ button,input{font:inherit;color:#fff}
 #lawOpts button{font-size:calc(var(--s)*6px)}
 #tkOpts{position:absolute;left:0;right:0;bottom:calc(var(--s)*54px);display:grid;grid-template-columns:auto auto;justify-content:center;gap:calc(var(--s)*2px);pointer-events:auto;text-shadow:none}
 #tkOpts:empty{display:none}
+#lawOpts .escB{background:#16161c;border:calc(var(--s)*2px) solid #0b0812;box-shadow:0 calc(var(--s)*2px) 0 #0b0812,inset 0 0 0 calc(var(--s)*1px) #3a3550;padding:calc(var(--s)*4px) calc(var(--s)*7px);color:#fff;font-size:calc(var(--s)*5px);text-align:center;cursor:pointer;user-select:none}
+#lawOpts .escT{color:#ffd24a;margin-bottom:calc(var(--s)*3px)}
+#lawOpts .escO{width:calc(var(--s)*90px);height:calc(var(--s)*7px);background:#2a2638;border:calc(var(--s)*2px) solid #0b0812;margin:0 auto}
+#lawOpts .escO i{display:block;height:100%;width:20%;background:linear-gradient(90deg,#e04848,#ffd24a 60%,#5fe08a);box-shadow:inset 0 calc(var(--s)*1px) 0 #ffffff55}
+#lawOpts .escK{display:flex;justify-content:center;gap:calc(var(--s)*6px);margin-top:calc(var(--s)*3px)}
+#lawOpts .escK b{display:inline-block;width:calc(var(--s)*11px);padding:calc(var(--s)*1px) 0;background:#8b8b8b;border:calc(var(--s)*2px) solid #555;box-shadow:0 calc(var(--s)*2px) 0 #333;font-weight:normal}
+#lawOpts .escK b.on{background:#fff;color:#16161c;transform:translateY(calc(var(--s)*2px));box-shadow:none}
 #tkOpts .tkAmt{grid-column:1/-1;background:#f4f2fa;border:calc(var(--s)*2px) solid #0b0812;box-shadow:0 calc(var(--s)*2px) 0 #0b0812;color:#16161c;font-size:calc(var(--s)*5px);padding:calc(var(--s)*4px) calc(var(--s)*7px);text-align:center;image-rendering:pixelated}
 #tkOpts .tkAR{display:flex;justify-content:center;align-items:center;gap:calc(var(--s)*3px);margin-top:calc(var(--s)*3px)}
 #tkOpts .tkAI{width:calc(var(--s)*22px);background:#fff;border:calc(var(--s)*2px) solid #0b0812;color:#16161c;font-family:inherit;font-size:calc(var(--s)*6px);text-align:center;padding:calc(var(--s)*1px) 0;outline:none;caret-color:#16161c;border-radius:0}
@@ -1605,7 +1612,7 @@ function dropHeld(){
  const id=P.held;if(!id||P.dead||trans||!inv[id])return;if(vis()){say("NOT YOUR ROOM. YOU CAN'T DROP THINGS HERE");SFX.deny();return;}
  const f=P.facing;setHeld(null);const u=outgoingItem(id);
  const d=dropItem(id,clamp(P.x+f*7,7,cur().W-7),P.y-13,0,u);
- d.vy=0;SFX.cloth();netAll({t:'dr',id,x:d.x,y:d.y,vx:0,vy:0,u,sc:d.sc,k:d.k});
+ d.vy=0;SFX.cloth();netAll({t:'dr',id,x:d.x,y:d.y,vx:0,vy:0,u,sc:d.sc,k:d.k});if(inv[id])setHeld(id);
 }
 function pickDrop(d){if(hovDrop===d){hovDrop=null;prompt=null}const i=gItems.indexOf(d);if(i<0)return;gItems.splice(i,1);goneK.add(d.k);incomingItem(d.id,d.u);SFX.sw();floatText(d.x-12,d.y-16,'+ '+ITEMS[d.id].n,'#ffe27a');netAll({t:'pk',k:d.k});}
 const bagSum=k=>bagAmt[k].reduce((a,v)=>a+v,0);
@@ -1944,6 +1951,10 @@ function smokeStep(e){
   if(e.exh>0){e.exh--;const n=e.exhN>60?2:1;for(let k=0;k<n;k++)smoke(mx,my,e.facing*rnd(0.6,1.9)+e.vx*0.5,rnd(-0.4,0.1),S.big*(0.8+e.exhN/110));}
 }
 function smokeHand(e){const m=e.hitM,f=e.facing,lean=clamp(e.vx*1.1,-2.5,2.5);const pen=!SMOKES[e.smokeI].ember,H=e.mHead,lx=e.x+lean+f*(pen?6:4),ly=e.y-(pen?10:9),hx=H?H.x-H.lean*0.3+f*(pen?7:6):e.x+lean+f*(pen?7:6),hy=H?H.y+(pen?4.5:2):e.y-(pen?17.5:20);return{x:lx+(hx-lx)*m,y:ly+(hy-ly)*m};}
+function unstack(e){const i=e.inp;if(!i||i.l||i.r||e.down>0||e.fight||e.rob||e.coat||tkE===e||e.fent>0||e.fentIn>0||e.lie>0.1||e.stag>0)return;
+  let push=0;for(const o of ents){if(o===e||o.type!=='ped'||o.dead||o.scene!==e.scene||o.loc!==e.loc)continue;const dx=e.x-o.x;
+    if(Math.abs(dx)<7&&Math.abs(e.y-o.y)<10)push+=dx?Math.sign(dx):(ents.indexOf(e)<ents.indexOf(o)?-1:1);}
+  if(!push)return;const W_=e.scene===scene?cur().W:1800;if(push>0&&e.x<W_-14)i.r=1;else if(push<0&&e.x>14)i.l=1;else if(e.x<=14)i.r=1;else i.l=1;}
 function pedThink(e){
   const i=e.inp,W_=cur().W;i.l=i.r=0;i.shoot=false;i.jumpH=false;i.down=false;e.surrender=false;
   {const lt=e.down>0||e.legs>=2||(e.hobo&&e.hoboLie&&e.act==='hobo'&&!(e.panic>0)&&!(e.fent>0)&&!e.fentIn)?1:0,lv=e.lie||0;e.lie=lv+(lt-lv)*(lt?0.25:0.045);if(e.lie<0.02)e.lie=0;}
@@ -2220,7 +2231,7 @@ function step(){
     if(T.t===48)P.hid=false;
     if(T.t>=66){P.hid=false;trans=null;}}
   patrolStep();
-  for(const e of ents){if(!inScene(e)||e.dead)continue;if(e.type==='ped'){if(!simMe(e))continue;pedThink(e);if(armed()&&!(e.down>0)&&!e.rob){const dx=P.x-e.x,i=e.inp;if(Math.abs(dx)<150&&(i.r-i.l)===Math.sign(dx)){i.l=i.r=0;if(e.dir===Math.sign(dx)){e.dir=-e.dir;e.dirF=e.dir;}}}}else if(e.type==='cashier')cashThink(e);}
+  for(const e of ents){if(!inScene(e)||e.dead)continue;if(e.type==='ped'){if(!simMe(e))continue;pedThink(e);unstack(e);if(armed()&&!(e.down>0)&&!e.rob){const dx=P.x-e.x,i=e.inp;if(Math.abs(dx)<150&&(i.r-i.l)===Math.sign(dx)){i.l=i.r=0;if(e.dir===Math.sign(dx)){e.dir=-e.dir;e.dirF=e.dir;}}}}else if(e.type==='cashier')cashThink(e);}
   for(const e of ents)if(e.type==='net')netSmoke(e);
   for(const e of ents.slice()){if(e.type==='net'||e.type==='ped'&&!simMe(e))continue;if(inScene(e)||e===P)updateEnt(e);else if(e.dead&&e.respawn>0&&--e.respawn<=0)revive(e);}
   netStreetSim();trendStep();robStep();coatStep();starStep();updateBullets();updateParts();updateRags();stepLife();stepPhone();Bmove();haze.store=Math.max(0,haze.store-0.00005);haze.home=Math.max(0,haze.home-0.00004);haze.bath=Math.max(0,haze.bath-0.00004);for(const k in haze)if(k.includes('#'))haze[k]=Math.max(0,haze[k]-0.00004);
@@ -2852,7 +2863,7 @@ function paintTalk(){
     bye();return;}
   if(c&&c.meet&&e.act==='wait'){
     const m=c.meet,q=m.q||1;
-    if(inv[m.id]>=q)add('HAND OVER '+orderLabel(m.id,q)+' FOR $'+m.pr,()=>{if(c.meet!==m||!(inv[m.id]>=q))return;takeItem(m.id,q);cash+=m.pr;if(!MYLOOK.mask&&scene==='street'&&Math.random()<0.4)crime(1,2,'SOMEBODY SAW YOUR FACE');floatText(P.x-8,P.y-40,'+$'+m.pr,'#5fe08a');SFX.cash();npcSay(poorItem(m.id)?'THIS IS TRASH.':pick(['GOOD LOOKS.','MY GUY.','APPRECIATE IT.']));c.msgs.push({t:poorItem(m.id)?'nah that was trash':pick(['good looks','solid. ill hmu','that was fire'])});c.meet=null;c.state='idle';c.next=c.hobo?rnd(500,1000):rnd(1600,3200);e.act=null;e.bought=(e.bought||0)+1;ubStart(e,m.id);if(ITEMS[m.id].t==='pill'){e.popT=70;e.nodAmt=ITEMS[m.id].mg*40+200;e.popB=!!ITEMS[m.id].bar;e.popC=ITEMS[m.id].mg===10?'#ff9bd0':ITEMS[m.id].mg===30?'#7fb8ff':'#f2f0ea';}if(ITEMS[m.id].t==='pill'&&ITEMS[m.id].f)e.fentIn=rnd(200,420);soldTo(e,m.id);});
+    if(inv[m.id]>=q)add('HAND OVER '+orderLabel(m.id,q)+' FOR $'+m.pr,()=>{if(c.meet!==m||!(inv[m.id]>=q))return;takeItem(m.id,q);cash+=m.pr;if(!MYLOOK.mask&&scene==='street'&&Math.random()<0.4)crime(1,2,'SOMEBODY SAW YOUR FACE');floatText(P.x-8,P.y-40,'+$'+m.pr,'#5fe08a');SFX.cash();npcSay(poorItem(m.id)?'THIS IS TRASH.':pick(['GOOD LOOKS.','MY GUY.','APPRECIATE IT.']));c.msgs.push({t:poorItem(m.id)?'nah that was trash':pick(['good looks','solid. ill hmu','that was fire','u a real one','appreciate u bro','u the goat fr','10/10 would buy again'])});c.meet=null;c.state='idle';c.next=c.hobo?rnd(500,1000):rnd(1600,3200);e.act=null;e.bought=(e.bought||0)+1;ubStart(e,m.id);if(ITEMS[m.id].t==='pill'){e.popT=70;e.nodAmt=ITEMS[m.id].mg*40+200;e.popB=!!ITEMS[m.id].bar;e.popC=ITEMS[m.id].mg===10?'#ff9bd0':ITEMS[m.id].mg===30?'#7fb8ff':'#f2f0ea';}if(ITEMS[m.id].t==='pill'&&ITEMS[m.id].f)e.fentIn=rnd(200,420);soldTo(e,m.id);});
     else add("I DON'T HAVE IT",()=>{npcSay('WASTING MY TIME.');c.msgs.push({t:'dont text me if u aint got it'});c.meet=null;c.state='idle';c.next=rnd(2400,4000);e.act=null;});
     add('NOT YET',()=>endTalk());return;
   }
@@ -2927,15 +2938,33 @@ function addContact(e){
 }
 function soldTo(e,id){watchSale(id);const person=Bprofile(e);person.visits++;const c=e.contact;
   if((ITEMS[id].lf||ITEMS[id].t==='pill'&&ITEMS[id].f)&&!e.hobo&&c&&!c.hobo&&!c.dead){c.rep=0;c.dead=1;c.grayT=rnd(36000,72000);c.state='dead';c.meet=null;c.offer=null;c.wantId=null;return;}
+  if(!c&&ITEMS[id].braz&&!e.hobo&&Math.random()<0.35){e.od=true;e.fentIn=rnd(160,320);}
   if(!c||c.dead)return;
   rateSale(c,id);c.hard=HARD(id);c.next=c.hard?rnd(700,1500):rnd(4800,9000);if(!ITEMS[id].bar||ITEMS[id].mixed&&!ITEMS[id].braz)return;
   if(!ITEMS[id].braz){c.xn=(c.xn||0)+1;c.next=Math.min(c.next,rnd(900,1700));return;}
-  c.bz=(c.bz||0)+1;if(!c.dieAt)c.dieAt=c.hobo?2+(Math.random()*2|0):5+(Math.random()*4|0);c.next=rnd(240,560);
-  if(c.bz>=c.dieAt){c.dead=1;c.grayT=rnd(36000,72000);c.state='dead';c.meet=null;if(Math.random()<0.55){e.od=true;e.fentIn=rnd(160,320);}else e.act=null;}}
+  c.bz=(c.bz||0)+1;if(!c.dieAt)c.dieAt=c.hobo?3+(Math.random()*3|0):1+(Math.random()*3|0);c.next=rnd(240,560);
+  if(c.bz>=c.dieAt){c.dead=1;c.grayT=rnd(36000,72000);c.state='dead';c.meet=null;c.offer=null;c.rep=0;if(ents.includes(e)&&!e.dead){e.od=true;e.fentIn=rnd(160,320);}else e.act=null;}}
 let peekT=0;
 function phPeek(c,t){const p=$('phPeek');if(!p||uiKind==='phone')return;p.querySelector('b').textContent=c.name;p.querySelector('p').textContent=t;p.classList.add('on');clearTimeout(peekT);peekT=setTimeout(()=>p.classList.remove('on'),3000);}
 function phClosing(){const p=$('phone');if(uiKind==='phone')return;p.classList.remove('hide');p.classList.add('closing');setTimeout(()=>{if(uiKind!=='phone')p.classList.add('hide');p.classList.remove('closing');},260);}
-function hisMsg(c,t,st){if(c.dead)return;c.state=st;c.msgs.push({t});if(uiKind==='phone'&&phC===c&&phV==='thread')phGo('thread');else{c.unread++;if(uiKind==='phone')phGo(phV);else if(!law.jail){SFX.chime();phPeek(c,t);}}}
+const VIBES=['norm','norm','norm','norm','chill','chill','spam','spam','broke','broke','weird'];
+function vibe(c){if(!c.vibe)c.vibe=c.hobo?pick(['spam','broke']):pick(VIBES);return c.vibe;}
+const TX={
+ weird:['do u think fish get thirsty','i just saw a pigeon eat a fry bigger than him','bro i think my cat works for the cops','new phone who dis. jk','is this the pizza place','i lost my shoe. not related','what if the moon is just a big headlight','my grandma asked me what a plug is. i said electrician','i ate a whole onion for a dare. dont ask','sorry wrong chat. ignore the thing about the goose','someone keeps leaving bread on my car','can i pay u in trading cards','my horoscope said to text u','i dreamt u were a vending machine','my landlord is a lizard i swear','how many raccoons could u fight. be honest','i found a penny so i feel rich rn','i just waved at someone who wasnt waving at me. moving cities','do u ever just stare at a wall for 2 hours','my mom found my stash. i told her its oregano for my pizza','theres a guy outside dressed as a hot dog. is that u'],
+ broke:['bro pls i dont have enough money i need the shit. i got $X','i only got $X rn. pls bro i need it','$X is all i got. pls im begging','bro its the end of the month. $X?? pls','i get paid friday. $X now? pls bro','cmon man i got $X and a dream','i sold my bike for this. $X. pls','my card got declined at the mart for gum. $X?','i found $X in the couch. thats the budget'],
+ spam:['yo','??','YO','bro','u there??','helloooo','BRO ANSWER','u alive?','pls','answer ur phone','yo yo yo','HELLO??','bro i can see u online','im literally outside','u sleeping?? wake up',':(','bro','respond','u good? u otr?','YOOOOOOO'],
+ nudge:['??','u there?','hello?','yo','u see my text?'],
+ quit:['forget it','nvm found someone else','ok ignore me then','damn u really left me on read','aight bet. ill go somewhere else','u dead or what. nvm','wow ok. blocked. jk but fr'],
+ open:{chill:['wyd','u around later?','aye u up?','you good to link?','yo whats good. u otr?'],spam:['YO','yo yo yo u otr','u otr?? fast','ANSWER ME u otr','u there? u there?'],broke:['yo u otr? i dont got much tho','u around? its kinda tight this week','u otr? dont laugh at my budget','yo. u do discounts?'],weird:['greetings. are you on the road','beep boop u otr','r u the guy','hello. this is a text message. u otr','u otr or are u a ghost']},
+ bz:['BRO ANSWER','u otr?? i need them bars','pls text back im shaking','yo yo yo u there','i got cash rn where u at','i cant sleep without them. u otr?','i need a bar bro its bad','please. just one'],
+ hobo:['yo u around? i got cash','please man u otr?','u there? i need it','man i got coins. u otr?','help a guy out. u around?']};
+function textOpen(c){const v=vibe(c);
+  if(!c.bz&&!c.hobo&&Math.random()<(v==='weird'?0.55:0.07))c.msgs.push({t:pick(TX.weird)}),c.unread++;
+  hisMsg(c,c.bz>0?pick(TX.bz):c.hobo?pick(TX.hobo):TX.open[v]&&Math.random()<0.7?pick(TX.open[v]):c.person?['yo!! u around?','u there.','YOOO U AROUND??','hey you free?'][c.person.style]:pick(['yo u otr?','u otr?','yo u around?','u otr','yo','u up?']),'otr');}
+function nudge(c){const v=vibe(c);c.spams=(c.spams||0)+1;const max=v==='spam'?4+(Math.random()*5|0):1+(Math.random()*2|0);
+  if(c.spams>max){c.spams=0;c.offer=null;c.wantId=null;c.rep=Math.max(0,(c.rep||0)-2);c.next=c.hobo?rnd(600,1200):rnd(3600,7000);hisMsg(c,pick(TX.quit),'idle');return;}
+  const n=v==='spam'&&Math.random()<0.35?2:1;for(let k=1;k<n;k++){c.msgs.push({t:pick(TX.spam)});c.unread++;}hisMsg(c,pick(v==='spam'?TX.spam:TX.nudge),c.state);}
+function hisMsg(c,t,st){if(c.dead)return;c.state=st;c.msgs.push({t});c.waitT=0;c.gap=vibe(c)==='spam'?rnd(300,780):rnd(2100,3600);if(uiKind==='phone'&&phC===c&&phV==='thread')phGo('thread');else{c.unread++;if(uiKind==='phone')phGo(phV);else if(!law.jail){SFX.chime();phPeek(c,t);}}}
 function later(c,t,st){const meet=c.meet;c.state='typing';setTimeout(()=>{if(contacts.includes(c)&&c.state==='typing'&&c.meet===meet)hisMsg(c,t,st);},900+Math.random()*800);}
 function summon(c){let e=c.ent;if(!ents.includes(e)||e.dead){e=spawnPed(P.x<900?1770:30);e.look=c.look;e.contact=c;e.person=c.person||Bprofile(e);c.ent=e;}
   if(e.scene!=='street'){e.scene='street';e.x=875;e.y=GY;e.away=0;}ragOff(e);e.down=0;e.panic=0;e.smoking=false;e.act='wait';e.actX=875+pick([-1,1])*rnd(22,50);if(c.hobo){e.hobo=true;e.homeX=e.homeX||e.x;}claimPed(e);}
@@ -2954,23 +2983,24 @@ function blastMenu(){const items=Object.keys(SELL).filter(id=>haveAll(id)&&DRUG[
 function quote(c,id){
   if(!haveAll(id)||c.meet||c.dead)return;
   const q=buyerQty(c,id,1),unit=dealUnit(c,id,c.hobo),pr=unit*q;
+  if(vibe(c)==='broke'&&Math.random()<0.65){const lp=Math.max(1,Math.round(pr*rnd(0.4,0.7)));c.offer={id,pr:lp,q,hag:0};later(c,pick(TX.broke).replace('$X','$'+lp)+(q>1?' (for '+q+')':''),'quote');return;}
   c.offer={id,pr,q,hag:0};later(c,pick(['i can do $'+pr+' for '+orderLabel(id,q).toLowerCase(),orderLabel(id,q).toLowerCase()+' for $'+pr+'?','$'+pr+' for '+orderLabel(id,q).toLowerCase()+'. we good?']),'quote');
 }
 function takeOffer(c){const o=c.offer;c.offer=null;if(!o||haveAll(o.id)<o.q){later(c,'u dont even have it lol. hmu later','idle');return;}c.meet={id:o.id,pr:o.pr,q:o.q};later(c,pick(['bet. pulling up to the mart','say less. omw to the mart','aight. meet me at the mart']),'meet');summon(c);if((inv[o.id]||0)<o.q)say("IT'S IN YOUR BACKPACK. GRAB IT BEFORE THE MEET");}
 const lo=id=>ITEMS[id].n.toLowerCase();
 function phOpts(c){
-  const my=t=>{c.msgs.push({me:1,t});},rest=()=>{c.next=c.hobo?rnd(600,1200):c.hard?rnd(1000,2000):rnd(3600,7000);};
+  const my=t=>{c.msgs.push({me:1,t});c.spams=0;c.waitT=0;},rest=()=>{c.next=c.hobo?rnd(600,1200):c.hard?rnd(1000,2000):rnd(3600,7000);};
   if(c.dead||c.ghost)return[];
-  if(c.state==='otr')return[['yea im otr',()=>{my('yea im otr');if(c.bz>0){c.wantId='xanb';later(c,pick(['u got the bars?? i need them','bars. please. i got cash','bro i need a bar rn im not ok']),'ask');}else if(c.xn>0&&Math.random()<0.6){c.wantId='xan';later(c,'u got a xan bar?','ask');}else if(c.hobo){c.wantId='buhaf';later(c,pick(['u got that strong one again?','i need that stuff man. u got it?']),'ask');}else if(c.favorite&&inv[c.favorite]&&Math.random()<reputation(c)/125){c.wantId=c.favorite;later(c,'u got more '+lo(c.wantId)+'?','ask');}else if(Math.random()<0.5){c.wantId=pick(['coke','blunt','joint','joint','fjoint','fblunt','buha','bud','drang','bdip','boub','bdig','oce','amelt','pizz']);later(c,'u got a '+lo(c.wantId)+'?','ask');}else later(c,'what u got','menu');}],
-    ['nah not rn',()=>{my('nah not rn');rest();later(c,'aight','idle');}]];
+  if(c.state==='otr')return[['yea im otr',()=>{my('yea im otr');if(c.bz>0){c.wantId='xanb';later(c,pick(['u got the bars?? i need them','bars. please. i got cash','bro i need a bar rn im not ok']),'ask');}else if(c.xn>0&&Math.random()<0.6){c.wantId='xan';later(c,'u got a xan bar?','ask');}else if(c.hobo){c.wantId='buhaf';later(c,pick(['u got that strong one again?','i need that stuff man. u got it?']),'ask');}else if(c.favorite&&inv[c.favorite]&&Math.random()<reputation(c)/125){c.wantId=c.favorite;later(c,'u got more '+lo(c.wantId)+'?','ask');}else if(Math.random()<0.5){c.wantId=pick(['coke','blunt','joint','joint','fjoint','fblunt','buha','bud','drang','bdip','boub','bdig','oce','amelt','pizz']);later(c,pick(['u got a '+lo(c.wantId)+'?','need a '+lo(c.wantId)+'. u got?','yo got any '+lo(c.wantId)+'?']),'ask');}else later(c,pick(['what u got','what u got today','send the menu','whatchu working with','what u holding']),'menu');}],
+    ['nah not rn',()=>{my('nah not rn');rest();later(c,pick(['aight','bet','ok','word','cool cool','fr? ok']),'idle');}]];
   if(c.state==='quote'&&!c.offer)c.state='idle';
   if(c.state==='quote'&&c.offer){const o=c.offer;return[['bet',()=>{my('bet');takeOffer(c);}],
     ...(o.hag?[]:[['can u do a lil more?',()=>{my(pick(['can u do a lil more?','cmon thats fire. a lil more?','its worth more than that bro']));o.hag=1;const ok=Math.random()<Math.min(0.85,0.45+reputation(c)/250);
       if(ok){o.pr=Math.max(o.pr+1,Math.ceil(o.pr*rnd(1.08,1.2)));later(c,pick(['ugh fine. $'+o.pr,'aight $'+o.pr+' thats it','u lucky i fw u. $'+o.pr]),'quote');}
       else if(Math.random()<0.25){c.offer=null;c.rep=Math.max(0,(c.rep||0)-3);rest();later(c,pick(['nvm then','forget it bro. ill find someone else']),'idle');}
       else later(c,pick(['nah thats my price','cant do more than $'+o.pr,'$'+o.pr+' or nothing']),'quote');}]]),
-    ['nah',()=>{my('nah');c.offer=null;rest();later(c,'aight then','idle');}]];}
-  if(c.state==='ask')return[...(haveAll(c.wantId)?[['yea i got it',()=>{my('yea i got it');quote(c,c.wantId);}]]:[]),['nah im out',()=>{my('nah im out');rest();later(c,'damn. aight hmu','idle');}]];
+    ['nah',()=>{my('nah');c.offer=null;rest();later(c,pick(['aight then','ok whatever','damn ok','ur loss','fine']),'idle');}]];}
+  if(c.state==='ask')return[...(haveAll(c.wantId)?[['yea i got it',()=>{my('yea i got it');quote(c,c.wantId);}]]:[]),['nah im out',()=>{my('nah im out');rest();later(c,pick(['damn. aight hmu','smh. ok','dang. lmk when u do','bruh. ok']),'idle');}]];
   if(c.state==='menu')return[...Object.keys(SELL).filter(id=>haveAll(id)&&DRUG[id]).map(id=>['a '+lo(id),()=>{my('i got a '+lo(id));if(Math.random()<(DRUG[id]?0.9:0.1))quote(c,id);else later(c,pick(['nah not that. what else','lol no. what else u got']),'menu');}]),
     ['nothing rn',()=>{my('nothing rn');rest();later(c,'aight hmu when u do','idle');}]];
   return[];
@@ -3226,7 +3256,8 @@ function stepPhone(){tickEffects();
     if(c.ghost)continue;
     if(law.jail)continue;
     if(c.state==='idle'&&!c.bz&&!c.hobo&&!c.meet&&c.next-(1+reputation(c)/100)<=0){const rp=reputation(c);if(Math.random()<(rp>=70?0.02:rp>=40?0.05:rp>=15?0.12:0.22)){c.ghost=true;c.offer=null;continue;}}
-    if(c.state==='idle'&&(c.next-=1+reputation(c)/100)<=0&&(Math.random()<(c.hard?0.75:0.5)+reputation(c)/200||(c.next=c.hard?rnd(1000,2200):rnd(3600,7200),false)))hisMsg(c,c.bz>0?pick(['BRO ANSWER','u otr?? i need them bars','pls text back im shaking','yo yo yo u there','i got cash rn where u at','i cant sleep without them. u otr?']):c.hobo?pick(['yo u around? i got cash','please man u otr?','u there? i need it']):c.person?['yo!! u around?','u there.','YOOO U AROUND??','hey you free?'][c.person.style]:pick(['yo u otr?','u otr?','yo u around?']),'otr');
+    if(c.state==='idle'&&(c.next-=1+reputation(c)/100)<=0&&(Math.random()<(c.hard?0.75:0.5)+reputation(c)/200||(c.next=c.hard?rnd(1000,2200):rnd(3600,7200),false)))textOpen(c);
+    if(['otr','ask','quote','menu'].includes(c.state)&&(c.waitT=(c.waitT||0)+1)>=(c.gap||2400))nudge(c);
     if(c.state==='meet'&&c.meet&&(!ents.includes(c.ent)||c.ent.dead))summon(c);}
   if(tick%30===0)$('phHint').classList.add('hide');
 }
@@ -3590,7 +3621,6 @@ function bigPill(g,cx,cy,c,d,k){if(d===3)return barPill(g,cx,cy,c,k);const rx=Ma
   g.globalAlpha=1;}
 function pillDown(x,y){
   if(inR('lever',x,y,4)){cr.drag='lever';return;}
-  if(inR('hop',x,y,0)&&cr.hop>0.001){cr.drag='stir';SFX.click();return;}
   if(inR('ptray',x,y,2)&&cr.pills&&cr.pills.length){for(const p of cr.pills)addItem(pillId(p),1);
     for(const p of cr.pills)cr.fx.push({x:p.x,y:p.y,vx:rnd(-1.5,1.5),vy:-rnd(1,2.6),l:26,c:PCOL[p.c]});cr.pills=[];SFX.box();SFX.ding();}
 }
@@ -3600,7 +3630,7 @@ function pillStep(g,x,y,t){
   // lever: drag it down to stamp, let go and it springs back
   if(cr.drag==='lever'){let tg=clamp((y-my-8)/30,0,1);const vy=y-cr.pmy;cr.slam=false;if(cr.arm&&tg>0.62){if(vy>2.6)cr.slam=true;else{tg=0.62-0.14*Math.abs(Math.sin(t*0.35));if(t%9===0)SFX.creak(0.9);}}if(cr.slam)cr.lev=1;else cr.lev+=(tg-cr.lev)*0.45;if(t%8===0&&Math.abs(tg-cr.lev)>0.03)SFX.creak(0.3+cr.lev*0.6);}else cr.lev=Math.max(0,cr.lev-0.09);
   if(cr.lev<0.25)cr.arm=true;
-  if(cr.mix==null)cr.mix=1;cr.hold=cr.hold||0;if(cr.hop<=0.001)cr.mix=1;
+  cr.mix=1;cr.hold=cr.hold||0;if(cr.hop<=0.001)cr.mix=1;
   if(cr.drag==='stir'){const dd=Math.min(8,Math.hypot(x-cr.pmx,y-cr.pmy));if(dd>0.5&&cr.mix<1){cr.mix=Math.min(1,cr.mix+dd*0.006);if(t%5===0)rustle();if(t%3===0)cr.fx.push({x:mx+22+rnd(-10,10),y:my+8,vx:rnd(-0.5,0.5),vy:-rnd(0.2,0.7),l:12,c:'#eaf5ff'});if(cr.mix>=1)SFX.ding();}}
   if(cr.dieDrag!=null&&cr.drag!=='die'){if(inR('pbody',x,y,6)){cr.die=cr.dieDrag;cr.dieB=8;cr.thump=4;SFX.magIn();noise(0.05,180,0.2,'lowpass');}else SFX.click();cr.dieDrag=null;}
   const need=cr.die===3?0.1:0.05*(cr.die+1),benz=cr.hopK==='alp'||cr.hopK==='braz',ready=!cr.out&&(!cr.hopC||benz)&&cr.hasDie&&cr.hop>=need-0.001&&cr.mix>=1&&(cr.die===3)===benz;
@@ -4720,7 +4750,7 @@ function netPedMsg(from,m){const me=myId();
 function netStreetSim(){if(!NET.host||!mpOn()||scene==='street')return;
   let any=false;for(const id in NET.peers){const p=NET.peers[id];if(p.on&&p.raw.scene==='street')any=true;}if(!any)return;
   const sv=scene,px=P.x,n0=parts.length,b0=bullets.length,s0=SV;scene='street';P.x=-99999;SV=0;
-  try{for(const e of ents.slice()){if(e.type!=='ped'||e.scene!=='street'||e.loc||e.dead||!simMe(e))continue;pedThink(e);updateEnt(e);}}catch(err){}
+  try{for(const e of ents.slice()){if(e.type!=='ped'||e.scene!=='street'||e.loc||e.dead||!simMe(e))continue;pedThink(e);unstack(e);updateEnt(e);}}catch(err){}
   scene=sv;P.x=px;SV=s0;if(parts.length>n0)parts.length=n0;if(bullets.length>b0)bullets.length=b0;}
 function netFrame(t){const b=NET.b;if(!b||!NET.code)return;const on=netIn();netPedFrame(t);
   for(const id in NET.peers){const p=NET.peers[id],e=p.e,inE=ents.includes(e);
@@ -5668,12 +5698,24 @@ function deputy(x,second=false){
 }
 function patrolStart(x){
   const e=deputy(x);ents.push(e);law.patrol=[e];law.phase='walk';law.time=0;law.dir=x<P.x?1:-1;
-  law.called=false;law.span=rnd(3100,4900);law.ask=0;law.scene=scene;law.maskOk=false;law.lost=0;law.far=false;
+  law.called=false;law.span=rnd(3100,4900);law.ask=0;law.scene=scene;law.maskOk=Math.random()>=0.3;law.tried=0;law.lost=0;law.far=false;
 }
-function patrolEnd(){
+function patrolEnd(){ESC.on=0;
   ents=ents.filter(e=>e.type!=='sheriff');law.patrol=[];law.phase='quiet';law.wait=rnd(5700,10200);
   P.cuffed=false;$('lawOpts').replaceChildren();
 }
+const ESC={on:0,v:0,last:'',t:0,dr:0.5};
+function escStart(){Object.assign(ESC,{on:1,v:20,last:'',t:0,dr:0.5+STAR.n*0.06});const box=$('lawOpts');box.replaceChildren();
+  const w=el('div','escB');w.innerHTML='<div class="escT">BREAK FREE! MASH A + D</div><div class="escO"><i id="escF"></i></div><div class="escK"><b id="escA">A</b><b id="escD">D</b></div>';
+  w.onmousedown=ev=>{ev.stopPropagation();const r=w.getBoundingClientRect();escKey(ev.clientX<r.left+r.width/2?'a':'d');};box.appendChild(w);lawSay(law.patrol[0],'HOLD STILL!',80);}
+function escKey(k){if(!ESC.on)return;if(k===ESC.last){ESC.v=Math.max(1,ESC.v-4);SFX.deny();return;}ESC.last=k;ESC.v+=7;SFX.click();
+  const b=$(k==='a'?'escA':'escD');if(b){b.classList.add('on');setTimeout(()=>b.classList.remove('on'),90);}shake=Math.max(shake,0.6);}
+function escStep(){ESC.t++;ESC.v-=ESC.dr+ESC.t*0.0008;const f=$('escF');if(f)f.style.width=clamp(ESC.v,0,100)+'%';
+  if(ESC.v>=100){ESC.on=0;$('lawOpts').replaceChildren();P.cuffed=false;const lead=law.patrol[0];
+    for(const e of law.patrol)if(!e.dead&&Math.abs(e.x-P.x)<70){const sd=e.x<P.x?-1:1;knock(e,sd*3,2.2,150);e.held='gen5';}
+    law.phase='stop';law.time=0;law.far=false;crime(1,5,'RESISTING ARREST');say('YOU BROKE FREE! RUN!');SFX.sw();if(lead)lawSay(lead,'HEY! GET BACK HERE!',140);return;}
+  if(ESC.v<=0||ESC.t>=330){ESC.on=0;$('lawOpts').replaceChildren();law.time=40;if(law.patrol[0])lawSay(law.patrol[0],'NICE TRY.',90);SFX.deny();}}
+addEventListener('keydown',ev=>{if(!ESC.on)return;const c=ev.code;if(c==='KeyA'||c==='ArrowLeft'){if(!ev.repeat)escKey('a');}else if(c==='KeyD'||c==='ArrowRight'){if(!ev.repeat)escKey('d');}else if(c==='Escape'||c==='Tab'||c==='KeyI'||c==='ArrowUp'){}else return;ev.preventDefault();ev.stopImmediatePropagation();},true);
 const lawActive=()=>['stop','fight','cuff'].includes(law.phase);
 function watchSale(id){
   if(scene!=='street'||lawActive()||!(DRUG[id]||SELLB[id]||id==='joint'))return;
@@ -5724,6 +5766,8 @@ function patrolStep(){
   law.time++;
   if(law.phase==='walk'&&law.time>law.span){patrolEnd();return;}
   if(law.phase==='cuff'){
+    if(!law.tried&&law.time>=20){law.tried=1;escStart();}
+    if(ESC.on){escStep();return;}
     if(law.time>=90)bookPlayer();
     return;
   }
@@ -5749,10 +5793,10 @@ function patrolStep(){
     if(dist>52||law.time>=480)followPlayer();
     return;
   }
-  if(law.phase==='mask'){lawWalk(lead,lead.x,0,P.x);
-    if(!MYLOOK.mask){law.maskOk=true;law.phase='walk';law.time=0;lawSay(lead,'THANK YOU. HAVE A GOOD DAY.',140);return;}
-    if(law.time===220)lawSay(lead,'I SAID TAKE IT OFF. NOW.',180);
-    if(law.time>=420||dist>140){stopPlayer(false);lawSay(lead,'STOP RIGHT THERE! HANDS UP!',160);}
+  if(law.phase==='mask'){lawWalk(lead,lead.x,0,P.x);if(state!=='play')law.time--;
+    if(!MYLOOK.mask){law.maskOk=true;law.phase='walk';law.time=0;law.ask=1;if(!STAR.n)law.span=260;lawSay(lead,'THANK YOU. HAVE A GOOD DAY.',140);return;}
+    if(law.time===320)lawSay(lead,'I SAID TAKE IT OFF. NOW.',180);
+    if(law.time>=640||dist>140){stopPlayer(false);lawSay(lead,'STOP RIGHT THERE! HANDS UP!',160);}
     return;}
   if(law.phase==='tail'){
     lawWalk(lead,P.x+(lead.x<P.x?-17:17),1.55,P.x);
@@ -6065,7 +6109,7 @@ void main(){
   };
 })();
 show('menu');requestAnimationFrame(frame);
-window.__game={netMsg2:(f,m)=>netMsg(f,JSON.stringify(m)),get COAT(){return COAT},bookPlayer:(l,r)=>bookPlayer(l,r),releasePlayer:()=>releasePlayer(),takeMeal:()=>takeMeal(),get slots(){return slots},get keep(){return law.keep},soldTo:(e,id)=>soldTo(e,id),netPedMsg:(f,m)=>netPedMsg(f,m),get NETo(){return NET},simMe:e=>simMe(e),get tkNah(){return tkNah},get STAR(){return STAR},crime:(n,c,m)=>crime(n,c,m),get law(){return law},blastMenu:()=>blastMenu(),get ROB(){return ROB},robChance:()=>robChance(),rareTry:()=>rareTry(),get RARE(){return RARE},get tkE(){return tkE},get TR(){return TR},trendM:id=>trendM(id),weedQ:id=>weedQ(id),rollTrend:()=>rollTrend(),get stash(){return stash},pcGo:(p,q)=>pcGo(p,q),book:()=>bookPlayer(),get law(){return law},get slots(){return slots},get bag(){return bag},get uses(){return uses},quickK:k=>quick(k),nodTest:(h,fo)=>{const o0={hnod:P.hnod,fold:P.fold,smoking:P.smoking,hitM:P.hitM,held:P.held};P.hnod=h;P.fold=fo;P.smoking=true;P.hitM=1;const o=pose(P),t=smokeHand(P);Object.assign(P,o0);return{head:[+o.head.x.toFixed(1),+o.head.y.toFixed(1)],target:[+t.x.toFixed(1),+t.y.toFixed(1)],hand:[+o.gh.x.toFixed(1),+o.gh.y.toFixed(1)],miss:+Math.hypot(o.gh.x-t.x,o.gh.y-t.y).toFixed(2)};},get guests(){return guests},get PID(){return PID},save:()=>saveWorld(),get gItems(){return gItems},getAct:()=>{const a=getAction();return a&&a.t},get hovDrop(){return hovDrop},upd:()=>updateTarget(),cartTest:(buds,K)=>{cr.nb=0;cr.pud=0;cr.tool=0;cr.pudV=cr.pudC=0;oil=0;oilV=oilC=0;for(const b of buds){plateAdd(b);cr.nb++;}const T=buds.length;for(let k=0;k<T/0.0045;k++)pressMix(0.0045);cr.pud=T;cr.nb=0;jarMix(T);oil=T;cr.cartK=K;cr.cartF=false;cr.cart=true;cr.fill=2;packCart();const id=CARTS[K].full,q=rollP[id];return {id,v:+q[q.length-1].v.toFixed(1),c:+q[q.length-1].c.toFixed(1),inv:inv[id]};},get visit(){return visit},hallDoor2:i=>hallDoor(i),get hotsNow(){return cur().hots.filter(h=>hotOn(h)).map(h=>h.label)},deal:(id,n)=>Array.from({length:n},()=>dealUnit(null,id)),cbIn:(id,q,u)=>cbIn(id,q,u),get CB(){return CB},itemVal:id=>itemVal(id),itemCost:id=>itemCost(id),openPkg:()=>openPkg(),get pkgReady(){return pkgReady},get rollP(){return rollP},harvestTest:(s)=>{grow.length=0;grow.push({s,g:1,w:1});potUse(0);},swapScene:d=>swapScene(d),phPeek:(c,t)=>phPeek(c,t),useSink:()=>useSink(),genH:id=>genH(id),mapKey:c=>mapKey(c),setBind:(a,c)=>setBind(a,c),respawn:()=>respawnPlayer(),rollOpen:()=>rollOpen(),get dbg(){return {inv,bagAmt,bagKey,state,uiKind,carry,uses};},hallDoor:i=>hallDoor(i),mySlot:()=>mySlot(),get act(){return act;},get rollP(){return rollP;},DZ,dose:(k,v)=>dose(k,v),openSnort:k=>openSnort(k),pcGo:(p,q)=>pcGo(p,q),useItem:k=>useItem(k),openPkg:()=>openPkg(),get stash(){return stash;},toStash,fromStash,soldTo,get contacts(){return contacts;},dropCan,get cr(){return cr;},pillId,get drops(){return gItems;},dropHeld,pickDrop,dropItem,getAction,offAns,get offIn(){return offIn;},netMsg,P,cam,saveWorld,loadWorld,paintWorlds,readWorld,netHurt,get curW(){return curW;},get cash(){return cash;},set cash(v){cash=v;},get rags(){return rags;},NET,netInit,netFrame,netSnap,mpPaint,get grow(){return grow;},potUse:k=>potUse(k),growStep:()=>growStep(),get bucketW(){return bucketW;},useSink:()=>useSink(),spawnHobo,openTalk:e=>openTalk(e),swapScene:d=>swapScene(d),craftInv:b=>craftInv(b),takeBag:(k,x,y)=>takeBag(k,x,y),crDrop:()=>crDrop(),get ents(){return ents;},step,render,keys,mouse,bullets,parts,setState,resetWorld,useDoor,SC,openUI,closeUI,get haze(){return haze;},get zoned(){return zoned;},get high(){return high;},set high(v){high=v;},get contacts(){return contacts;},addContact,phGo,phOpts,get parts(){return parts;},get birds(){return birds;},get rats(){return rats;},get tcars(){return tcars;},addItem,setHeld,bulletHit,punchHit,talkTarget,openTalk,slotClick,mcS,crDrop,drawPreview,MYLOOK,stepCraft,cr,pcGo,drawAvatar,
+window.__game={get ESC(){return ESC},netMsg2:(f,m)=>netMsg(f,JSON.stringify(m)),get COAT(){return COAT},bookPlayer:(l,r)=>bookPlayer(l,r),releasePlayer:()=>releasePlayer(),takeMeal:()=>takeMeal(),get slots(){return slots},get keep(){return law.keep},soldTo:(e,id)=>soldTo(e,id),netPedMsg:(f,m)=>netPedMsg(f,m),get NETo(){return NET},simMe:e=>simMe(e),get tkNah(){return tkNah},get STAR(){return STAR},crime:(n,c,m)=>crime(n,c,m),get law(){return law},blastMenu:()=>blastMenu(),get ROB(){return ROB},robChance:()=>robChance(),rareTry:()=>rareTry(),get RARE(){return RARE},get tkE(){return tkE},get TR(){return TR},trendM:id=>trendM(id),weedQ:id=>weedQ(id),rollTrend:()=>rollTrend(),get stash(){return stash},pcGo:(p,q)=>pcGo(p,q),book:()=>bookPlayer(),get law(){return law},get slots(){return slots},get bag(){return bag},get uses(){return uses},quickK:k=>quick(k),nodTest:(h,fo)=>{const o0={hnod:P.hnod,fold:P.fold,smoking:P.smoking,hitM:P.hitM,held:P.held};P.hnod=h;P.fold=fo;P.smoking=true;P.hitM=1;const o=pose(P),t=smokeHand(P);Object.assign(P,o0);return{head:[+o.head.x.toFixed(1),+o.head.y.toFixed(1)],target:[+t.x.toFixed(1),+t.y.toFixed(1)],hand:[+o.gh.x.toFixed(1),+o.gh.y.toFixed(1)],miss:+Math.hypot(o.gh.x-t.x,o.gh.y-t.y).toFixed(2)};},get guests(){return guests},get PID(){return PID},save:()=>saveWorld(),get gItems(){return gItems},getAct:()=>{const a=getAction();return a&&a.t},get hovDrop(){return hovDrop},upd:()=>updateTarget(),cartTest:(buds,K)=>{cr.nb=0;cr.pud=0;cr.tool=0;cr.pudV=cr.pudC=0;oil=0;oilV=oilC=0;for(const b of buds){plateAdd(b);cr.nb++;}const T=buds.length;for(let k=0;k<T/0.0045;k++)pressMix(0.0045);cr.pud=T;cr.nb=0;jarMix(T);oil=T;cr.cartK=K;cr.cartF=false;cr.cart=true;cr.fill=2;packCart();const id=CARTS[K].full,q=rollP[id];return {id,v:+q[q.length-1].v.toFixed(1),c:+q[q.length-1].c.toFixed(1),inv:inv[id]};},get visit(){return visit},hallDoor2:i=>hallDoor(i),get hotsNow(){return cur().hots.filter(h=>hotOn(h)).map(h=>h.label)},deal:(id,n)=>Array.from({length:n},()=>dealUnit(null,id)),cbIn:(id,q,u)=>cbIn(id,q,u),get CB(){return CB},itemVal:id=>itemVal(id),itemCost:id=>itemCost(id),openPkg:()=>openPkg(),get pkgReady(){return pkgReady},get rollP(){return rollP},harvestTest:(s)=>{grow.length=0;grow.push({s,g:1,w:1});potUse(0);},swapScene:d=>swapScene(d),phPeek:(c,t)=>phPeek(c,t),useSink:()=>useSink(),genH:id=>genH(id),mapKey:c=>mapKey(c),setBind:(a,c)=>setBind(a,c),respawn:()=>respawnPlayer(),rollOpen:()=>rollOpen(),get dbg(){return {inv,bagAmt,bagKey,state,uiKind,carry,uses};},hallDoor:i=>hallDoor(i),mySlot:()=>mySlot(),get act(){return act;},get rollP(){return rollP;},DZ,dose:(k,v)=>dose(k,v),openSnort:k=>openSnort(k),pcGo:(p,q)=>pcGo(p,q),useItem:k=>useItem(k),openPkg:()=>openPkg(),get stash(){return stash;},toStash,fromStash,soldTo,get contacts(){return contacts;},dropCan,get cr(){return cr;},pillId,get drops(){return gItems;},dropHeld,pickDrop,dropItem,getAction,offAns,get offIn(){return offIn;},netMsg,P,cam,saveWorld,loadWorld,paintWorlds,readWorld,netHurt,get curW(){return curW;},get cash(){return cash;},set cash(v){cash=v;},get rags(){return rags;},NET,netInit,netFrame,netSnap,mpPaint,get grow(){return grow;},potUse:k=>potUse(k),growStep:()=>growStep(),get bucketW(){return bucketW;},useSink:()=>useSink(),spawnHobo,openTalk:e=>openTalk(e),swapScene:d=>swapScene(d),craftInv:b=>craftInv(b),takeBag:(k,x,y)=>takeBag(k,x,y),crDrop:()=>crDrop(),get ents(){return ents;},step,render,keys,mouse,bullets,parts,setState,resetWorld,useDoor,SC,openUI,closeUI,get haze(){return haze;},get zoned(){return zoned;},get high(){return high;},set high(v){high=v;},get contacts(){return contacts;},addContact,phGo,phOpts,get parts(){return parts;},get birds(){return birds;},get rats(){return rats;},get tcars(){return tcars;},addItem,setHeld,bulletHit,punchHit,talkTarget,openTalk,slotClick,mcS,crDrop,drawPreview,MYLOOK,stepCraft,cr,pcGo,drawAvatar,
   get scene(){return scene;},get cash(){return cash;},set cash(v){cash=v;},get inv(){return inv;},get own(){return own;},get pending(){return pending;},get pkgReady(){return pkgReady;},
   set clock(v){clockT=v;},set weather(v){weather=v;wxT=99999;},set rain(v){rainAmt=v;},set zoom(v){zoomT=zoom=v;},get cashier(){return cashier;},DAYT};
 })();
