@@ -1834,6 +1834,10 @@ function updateEnt(e){
   smokeStep(e);
   if(e.y>GY+200){e.y=60;e.vy=0;}
 }
+function netSmoke(e){const S=SMOKES[e.smokeI];if(!S||e.hid||!inScene(e))return;const mx=e.x+e.facing*5,my=e.y-21;
+  if(e.smoking&&S.ember&&e.lit&&tick%9===0){const h=smokeHand(e);smoke(h.x+e.facing*S.len,h.y-2,rnd(-0.1,0.1),-rnd(0.15,0.3),0.6,rnd(25,45));}
+  if(e.exh>0){e.exh--;const n=e.exhN>60?2:1;for(let k=0;k<n;k++)smoke(mx,my,e.facing*rnd(0.6,1.9)+(e.vx||0)*0.5,rnd(-0.4,0.1),S.big*(0.8+(e.exhN||0)/110));}
+  if(e.cough>0&&tick%24===0)smoke(mx,my,e.facing*rnd(0.8,1.6),rnd(-0.3,0.1),0.7);}
 function smokeStep(e){
   if(e!==P&&!inScene(e))return;
   const i=e.inp,S=SMOKES[e.smokeI],mx=e.x+e.facing*5,my=e.y-21+(e.landT>0?e.landT/e.landMax*e.landAmt:0);
@@ -2130,6 +2134,7 @@ function step(){
     if(T.t>=66){P.hid=false;trans=null;}}
   patrolStep();
   for(const e of ents){if(!inScene(e)||e.dead)continue;if(e.type==='ped'){pedThink(e);if(armed()&&!(e.down>0)){const dx=P.x-e.x,i=e.inp;if(Math.abs(dx)<150&&(i.r-i.l)===Math.sign(dx)){i.l=i.r=0;if(e.dir===Math.sign(dx)){e.dir=-e.dir;e.dirF=e.dir;}}}}else if(e.type==='cashier')cashThink(e);}
+  for(const e of ents)if(e.type==='net')netSmoke(e);
   for(const e of ents.slice()){if(e.type==='net')continue;if(inScene(e)||e===P)updateEnt(e);else if(e.dead&&e.respawn>0&&--e.respawn<=0)revive(e);}
   updateBullets();updateParts();updateRags();stepLife();stepPhone();Bmove();haze.store=Math.max(0,haze.store-0.00005);haze.home=Math.max(0,haze.home-0.00004);
   for(const e of ents)if(e.away>0&&e.scene==='store'&&scene!=='store'&&--e.away<=0){if(e.dead)continue;e.scene='street';e.x=875;e.y=GY;e.act=null;e.dirF=pick([-1,1]);}
@@ -2616,7 +2621,7 @@ function hud(){lawHUD();
 /* ---------- screens ---------- */
 const SCREENS=['menu','mp','worlds','custom','stash','talk','phone','ov','opt','shop','invs','craft','pc','actions'];
 function show(id){for(const s of SCREENS)$(s).classList.toggle('hide',s!==id);$('hud').classList.toggle('hide',state==='menu'||state==='mp'||state==='custom'||state==='worlds');}
-function setState(s){state=s;running=s==='play';if(s==='play'){uiKind=null;show(null);last=performance.now();acc=0;}else if(s!=='ui')show(s==='pause'?'ov':s);}
+function setState(s){state=s;running=s==='play'||s==='pause'&&!!NET.code;if(s==='play'){uiKind=null;show(null);last=performance.now();acc=0;}else if(s!=='ui')show(s==='pause'?'ov':s);}
 function openUI(kind){if(law.jail||P.cuffed||law.phase==='ask'||lawActive()&&kind!=='inv'||state!=='play'||P.ko>0||P.pillT>0||P.actionT>0)return;mouse.down=false;for(const k in keys)keys[k]=false;P.inp.l=P.inp.r=0;state='ui';running=true;uiKind=kind;show(kind==='inv'?'invs':kind);
   if(kind==='craft'||kind==='actions')$('hud').classList.add('hide');
   if(kind==='actions'){SFX.click();return;}if(kind==='blockUI')return;else if(kind==='phone'){$('phPeek').classList.remove('on');$('phone').classList.remove('closing');phGo(phC?'thread':'home');}else if(kind==='talk')paintTalk();else if(kind==='shop')paintShop();else if(kind==='inv')paintInv();else if(kind==='pc')pcGo('home');else if(kind==='stash')paintStash();else paintCraft();SFX.click();}
@@ -5730,7 +5735,7 @@ let last=performance.now(),acc=0,menuT=0,lastR=0,menuK=0;stageMenu();
 function frame(t){
   acc+=Math.min(100,t-last);last=t;
   while(acc>=16.667){
-    if(running){if(state==='ui')mouse.down=false;step();if(state==='ui'){if(P.dead||P.ko>0||P.seiz>0)closeUI();else if(uiKind==='actions')stepAction();else if(uiKind==='craft')stepCraft();else if(uiKind==="blockUI")BgameStep();}}
+    if(running){if(state==='ui'||state==='pause')mouse.down=false;step();if(state==='ui'){if(P.dead||P.ko>0||P.seiz>0)closeUI();else if(uiKind==='actions')stepAction();else if(uiKind==='craft')stepCraft();else if(uiKind==="blockUI")BgameStep();}}
     else if(state==='ui'){if(uiKind==='actions')stepAction();else if(uiKind==='craft')stepCraft();else if(uiKind==="blockUI")BgameStep();}
     else if(state!=='pause'){menuT++;tick++;stepWeather();menuK=clamp(menuT/90,0,1);cam.x=764+Math.sin(menuT*0.004)*8+Math.sin(menuT*0.021)*26*menuK;cam.y=150+Math.sin(menuT*0.017)*8*menuK;for(const e of ents)if(e.type==='ped'){pedThink(e);updateEnt(e);}updateParts();}
     acc-=16.667;
