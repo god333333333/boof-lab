@@ -2939,6 +2939,7 @@ function openTalk(e){if(law.jail){if(e.type==='inmate'&&tkE!==e&&!(e.dead||e.fig
 }
 let tkS='hi',tk=null;
 const WANT={joint:0.8,budk:0.7,budz:0.65,coke:.35,fblunt:0.85,fjoint:0.8,oce:0.85,amelt:0.85,pizz:0.85,beeb:0.45,cig:0.12,blunt:0.8,buha:0.85,buhaf:0.85,drang:0.85,bdip:0.85,boub:0.85,bdig:0.85,xan:0.35,xanb:0.35,k56:0.3,k56f:0.3,addy:0.55,m10:0.3,m20:0.3,m30:0.35,m10f:0.3,m20f:0.3,m30f:0.35,bud:0.75,hotdog:0.08,chips:0.08,water:0.1,soda:0.08},DRUG={joint:1,budk:1,budz:1,coke:1,oce:1,amelt:1,pizz:1,blunt:1,buha:1,bud:1,buhaf:1,drang:1,bdip:1,boub:1,bdig:1,k56:1,k56f:1,addy:1,m10:1,m20:1,m30:1,m10f:1,m20f:1,m30f:1,xan:1,xanb:1,fblunt:1,fjoint:1};
+const NICS={beeb:1,cig:1},canSell=id=>!!(DRUG[id]||NICS[id]);
 for(const id of mixedBars){SELL[id]=SELL.xan;WANT[id]=WANT.xan;DRUG[id]=1;}
 for(const L in LACEB){WANT[L]=WANT[LACEB[L]];DRUG[L]=1;SELL[L]=SELL[LACEB[L]];}
 for(const id of leanIds){SELL[id]=[160*(ITEMS[id].lines||0.5),0.5];WANT[id]=0.3;DRUG[id]=1;}
@@ -2988,7 +2989,7 @@ function paintTalk(){
     add1('CHAT',()=>{me(pick(['NICE DAY, HUH?',"HOW'S IT GOING?","WHAT'S GOOD?"]));npcSay(Math.random()<.55?['I GOT THE EARLY SHIFT.','I WORK AT THE '+Bprofile(e).job+'.','MY FRIEND IS ALWAYS LATE.','RAIN MAKES THE BUS LATE.'][Bprofile(e).style]:pick(CHAT));SFX.click();});bye();if(!left)endSoon();
   }else if(tkS==='what'){
     {const id=P.held,q=heldQ(),hk=heldKey();
-    if(!(id&&SELL[id]&&DRUG[id]&&q>0))add('TAKE IT IN YOUR HAND FIRST',()=>{SFX.deny();say('HOLD WHAT YOU WANT TO SELL. SPLIT A STACK WITH RIGHT CLICK');});
+    if(!(id&&SELL[id]&&canSell(id)&&q>0))add('TAKE IT IN YOUR HAND FIRST',()=>{SFX.deny();say('HOLD WHAT YOU WANT TO SELL. SPLIT A STACK WITH RIGHT CLICK');});
     else add('OFFER '+(q>1?q+'x ':'')+myN(id),()=>{me(q>1?'I GOT '+q+' '+ITEMS[id].n+'.':'I GOT A '+ITEMS[id].n+'.');
       if(e.no[id]||Math.random()>Math.min(0.95,WANT[id]+(trendM(id)>1?0.15:0))){e.no[id]=true;npcSay(DRUG[id]?pick(['NAH, NOT THAT.','NOT TODAY.']):pick(["I DON'T WANT THAT.",'GOT ANYTHING STRONGER?','THAT IS IT? NAH.']));SFX.deny();}
       else if(q>maxQ(e,id)){const w=maxQ(e,id);npcSay(pick([q+"?? I DON'T NEED THAT MANY.",'WHAT AM I GONNA DO WITH '+q+'? I WANT LIKE '+w+'.',"THAT'S TOO MUCH. I ONLY NEED "+w+'.']));SFX.deny();}
@@ -3089,7 +3090,7 @@ const MEETS=[['the mart',875,'MART'],['ralfz',RALFD,'RALFZ'],['the strip club',1
 function summon(c){let e=c.ent;if(!ents.includes(e)||e.dead){e=spawnPed(P.x<SC.street.W/2?SC.street.W-30:30);e.look=c.look;e.contact=c;e.person=c.person||Bprofile(e);c.ent=e;}
   if(e.scene!=='street'){e.scene='street';e.x=875;e.y=GY;e.away=0;}ragOff(e);e.down=0;e.panic=0;e.smoking=false;e.act='wait';e.actX=MEETS[c.meet&&c.meet.at||0][1]+pick([-1,1])*rnd(22,50);if(c.hobo){e.hobo=true;e.homeX=e.homeX||e.x;}claimPed(e);}
 let blastT=0;
-function blastMenu(){const items=Object.keys(SELL).filter(id=>haveAll(id)&&DRUG[id]);if(!items.length){SFX.deny();say('YOU HAVE NOTHING TO SELL');return;}
+function blastMenu(){const items=Object.keys(SELL).filter(id=>haveAll(id)&&canSell(id));if(!items.length){SFX.deny();say('YOU HAVE NOTHING TO SELL');return;}
   if(Date.now()<blastT){SFX.deny();say('YOU JUST SENT YOUR MENU. GIVE IT A MINUTE');return;}blastT=Date.now()+60000;
   const txt='yo my menu is: '+items.map(lo).join(', ');let n=0;
   for(const c of contacts){if(c.dead||c.gray)continue;c.msgs.push({me:1,t:txt});n++;
@@ -3123,7 +3124,7 @@ function phOpts(c){
       else later(c,pick(['nah thats my price','cant do more than $'+o.pr,'$'+o.pr+' or nothing']),'quote');}]]),
     ['nah',()=>{my('nah');c.offer=null;rest();later(c,pick(['aight then','ok whatever','damn ok','ur loss','fine']),'idle');}]];}
   if(c.state==='ask'){const aw=c.wantId==='lean'?leanPick(c.leanQ||1):c.wantId;return[...(aw&&haveAll(aw)?[['yea i got it',()=>{my('yea i got it');if(c.wantId==='lean'){c.wantId=aw;c.wantQ=1;}quote(c,aw);}]]:[]),['nah im out',()=>{my('nah im out');rest();later(c,pick(['damn. aight hmu','smh. ok','dang. lmk when u do','bruh. ok']),'idle');}]];}
-  if(c.state==='menu')return[...Object.keys(SELL).filter(id=>haveAll(id)&&DRUG[id]).map(id=>['a '+myN(id).toLowerCase(),()=>{my('i got a '+lo(id));if(Math.random()<(DRUG[id]?0.9:0.1))quote(c,id);else later(c,pick(['nah not that. what else','lol no. what else u got']),'menu');}]),
+  if(c.state==='menu')return[...Object.keys(SELL).filter(id=>haveAll(id)&&canSell(id)).map(id=>['a '+myN(id).toLowerCase(),()=>{my('i got a '+lo(id));if(Math.random()<(DRUG[id]?0.9:WANT[id]||0.1))quote(c,id);else later(c,pick(['nah not that. what else','lol no. what else u got']),'menu');}]),
     ['nothing rn',()=>{my('nothing rn');rest();later(c,'aight hmu when u do','idle');}]];
   return[];
 }
