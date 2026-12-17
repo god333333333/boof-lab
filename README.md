@@ -1,17 +1,17 @@
-# BOOF LAB
+# Breaking Boof
 
-Pixel-art browser game. Play it here: https://god333333333.github.io/boof-lab/
+[Play Breaking Boof](https://god333333333.github.io/boof-lab/)
+
+Explore a pixel-art LA neighborhood on foot. Order at Tacos El Sol, try on clothes at Westside Supply, or pick a record at Side B.
+
+Move with A and D, hold Shift to run, and press E to interact. Hover over a customer and press T to talk. Tab opens your backpack and clothing controls. Press M to toggle sound.
 
 ## Multiplayer
 
-Up to 4 players. The host opens MULTIPLAYER, makes a lobby and sends the 5-letter code. Friends join with it and wait in the lobby. The host presses START and picks a world save, then everyone makes their character and wakes up in their room. Friends' progress saves in a free world slot if they have one.
-Players connect to each other directly in the browser (WebRTC through the free PeerJS service), so there is no game server.
-The player who made the lobby is the host and must stay in the game.
+Up to four people can play together. The host creates a lobby and shares its five-letter code with friends. Once everyone joins, the host starts the game and selects a save. Keep the host's tab open during the session.
 
-Some networks (strict work or school firewalls, some mobile carriers) block direct connections; on those, joining can fail.
+Multiplayer uses PeerJS and WebRTC. Some networks block peer connections. Save slots are stored in the current browser.
 
-## Files
+## Release files
 
-- `index.html` - the game
-- `webnet.js` - browser multiplayer
-- `build.py` - rebuilds `index.html` from the desktop game file
+The playable build is minified. The build script uses the local desktop sources and Terser.
