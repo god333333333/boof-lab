@@ -4203,7 +4203,7 @@ let winB=false;
 const SALV={t:0,len:0,fx:[],ov:[],hue:0,from:null,seed:0,fb:null,buf:null,words:[],eyes:[],flash:0};
 const SALVTX=['YOU ARE A PAGE IN A BOOK','THE SIDEWALK IS FOLDING','WHO IS TURNING THE WHEEL?','YOU HAVE ALWAYS BEEN A CHAIR','THEY ARE ZIPPING THE WORLD SHUT','THIS ALREADY HAPPENED','DO NOT LOOK AT THE EDGE','THE WALL IS READING YOU','YOU FORGOT HOW TO HAVE HANDS','IT IS ALL ONE STRIP','GRAVITY IS SIDEWAYS','SOMEONE IS HOLDING THE ROOM','WHERE DID YOUR NAME GO?','YOU ARE BEING PULLED LEFT','THE FLOOR HAS A FACE','COUNT YOUR FINGERS AGAIN','NOBODY IS DRIVING'];
 function salvStart(){if(SALV.t>0)return;const sh=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
-  SALV.up=Math.round(rnd(600,1100));SALV.pk=Math.round(rnd(3600,5400));SALV.dn=Math.round(rnd(3600,5400));SALV.len=SALV.t=SALV.up+SALV.pk+SALV.dn;void sh;salvMix();SALV.seed=Math.random()*100;SALV.from=scene;SALV.words=[];SALV.eyes=[];SALV.flash=0;
+  SALV.up=600;SALV.pk=2100;SALV.dn=900;SALV.len=SALV.t=SALV.up+SALV.pk+SALV.dn;void sh;salvMix();SALV.seed=Math.random()*100;SALV.from=scene;SALV.words=[];SALV.eyes=[];SALV.flash=0;
   say('THE SMOKE IS HARSH. SOMETHING IS PULLING YOU...');}
 function salvStep(){if(!(SALV.t>0))return;if(P.dead){SALV.t=0;return;}const el=SALV.len-SALV.t;SALV.t--;
   const sk=salvK(),deep=sk>0.6;if(deep){zoned=Math.max(zoned,3);if(state==='ui')closeUI();}
@@ -6309,7 +6309,7 @@ function salvShare(){let a=0,b=0;for(let k=0;k<cr.sec.length;k++){b+=cr.sec[k];i
 const SALVFX=['kal','wave','spin','melt','tile','zip','tun','flip','pip','shear'];
 function salvMix(){const sh=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);SALV.fx=sh(SALVFX).slice(0,4+(Math.random()*2|0));SALV.ov=sh(['eyes','rings','hands','face']).slice(0,3);SALV.hue=rnd(0,360);}
 const salvK=()=>SALV.t>0?fxEnv([SALV.up||600,SALV.pk||3600,SALV.dn||3600],SALV.len-SALV.t):0;
-function salvHit(){if(SALV.t>0){const el=SALV.len-SALV.t;if(el<SALV.up+SALV.pk&&SALV.pk<18000){const a=Math.min(900,18000-SALV.pk);SALV.pk+=a;SALV.len+=a;SALV.t+=a;}return;}salvStart();}
+function salvHit(){if(SALV.t>0)return;salvStart();}
 function npcSalv(e){if(!e||e.dead||e===P)return;e.salvT=Math.round(rnd(700,1100));e.salvW=90;}
 function npcSalvStep(e,i){const st=--e.salvT;e.smoking=false;if(e.salvW>0){e.salvW--;if(e.salvW===60&&inScene(e)){e.sayS=pick(['LEMME HIT THIS REAL QUICK','ONE HIT WONT HURT']);e.sayT=60;}if(e.salvW===20&&inScene(e))for(let k=0;k<6;k++)part({x:e.x+e.dirF*5,y:e.y-22,vx:e.dirF*rnd(0.1,0.5),vy:-rnd(0.1,0.5),g:-0.004,drag:0.97,life:rnd(40,80),size:1,color:pick(['#c9c5da','#8a8680']),col:false});i.ax=e.x+e.dirF*40;i.ay=e.y-17;return;}
   if(e.look)e.look.red=true;if(st%10===0)e.svD=pick([-1,1,-1,1,1,-1,0]);if(e.svD>0)i.r=1;else if(e.svD<0)i.l=1;if(e.svD)e.dirF=e.svD;if(Math.random()<0.06)i.jumpP=true;
@@ -8251,7 +8251,8 @@ function patrolStep(){
     const target=(!fighting&&e.backup)?P.x:P.x+side*(fighting?46:32);
     lawWalk(e,clamp(target,10,cur().W-10),e.backup?(law.time>310?2.36:1.85):1.48,P.x);
     if(e.recoil>0)e.recoil=Math.max(0,e.recoil-.45);
-    if(!fighting&&e.backup&&Math.abs(e.x-P.x)<9&&Math.abs(e.y-P.y)<12){
+    if(!fighting&&e.backup&&Math.abs(e.x-P.x)<9&&Math.abs(e.y-P.y)<12&&SALV.t>0){if(tick%110===0)lawSay(e,pick(['I CANT GET A HOLD OF HIM','HE KEEPS SLIPPING AWAY','WHAT IS WRONG WITH THIS GUY','STAND STILL!']),80);}
+    else if(!fighting&&e.backup&&Math.abs(e.x-P.x)<9&&Math.abs(e.y-P.y)<12){
       if(state==='ui')closeUI();law.phase='cuff';law.time=0;P.cuffed=true;P.pun=0;P.auto=null;P.vx=0;mouse.down=false;
       setHeld(null);lawSay(e,'YOU ARE UNDER ARREST.',90);SFX.click();
       for(const q of active){lawWalk(q,q.x,0,P.x);q.vx=0;q.held=null;q.hands=true;}
