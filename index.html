@@ -991,6 +991,7 @@ for(const base of ['xan','xanb']){
   }
 }
 for(const k of['m10f','m20f','m30f','k56f']){ITEMS[k].mn=ITEMS[k].n+' (FENT)';ITEMS[k].md='YOU PRESSED THIS WITH FENTANYL. NOBODY CAN TELL BUT YOU';}
+const PBZ={};for(const k of['m10','m20','m30','k56'])for(const f of['','f']){const id=k+'b'+f;ITEMS[id]={...ITEMS[k+f],braz:true,mn:ITEMS[k].n+(f?' (BRAZ+FENT)':' (BRAZ)'),md:'YOU PRESSED THIS OXY WITH BRAZOLAM. THEY GET HOOKED FAST. NOBODY CAN TELL BUT YOU'};PBZ[id]=k+'f';}
 ITEMS.xanb.mn='XAN BAR (BRAZ)';ITEMS.xanb.md='YOU PRESSED THIS WITH BRAZOLAM. THEY GET HOOKED FAST AND THEY DO NOT LAST';ITEMS.xan.md='REAL APROZOLAM 2MG BAR. BUYERS COME BACK, NOBODY DIES';
 ITEMS.buhaf.mn='LACED BUHA';ITEMS.buhaf.md=ITEMS.buhaf.d;ITEMS.buhaf.n=ITEMS.buha.n;ITEMS.buhaf.d=ITEMS.buha.d;
 let promL=10;const leanIds=[],LN_NM={f:'FENT',b:'BRAZ',c:'COKE',o:'OXY',a:'APRO'},LN_K={fent:'f',braz:'b',coke:'c',oxy:'o',alp:'a'};
@@ -1005,6 +1006,7 @@ const ROLLK=['joint','blunt','fjoint','fblunt'];for(const b of ROLLK)for(let m=1
   ITEMS[id]=Object.assign({},ITEMS[b],{lfl:fl,lf:fl.includes('f')?1:0,braz:fl.includes('b'),mixed:!!fl.replace(/[fb]/g,''),mn:'LACED '+ITEMS[b].n+' ('+[...fl].map(c=>LN_NM[c]).join('+')+')',md:'YOU ROLLED POWDER INTO IT. NOBODY CAN SEE IT'});}
 const isRoll=id=>ROLLK.includes(LACEB[id]||id);
 function icon(g,id,x,y){ // 16x12 cell
+  if(PBZ[id])id=PBZ[id];
   if(LACEB[id])id=LACEB[id];
   if(id==='prom'){R(g,'#16161c',x+6,y,4,3);R(g,'#f2f0ea',x+7,y,2,2);R(g,'#16161c',x+4,y+3,8,9);R(g,'#4a1c0a',x+5,y+3,6,8);R(g,'#8a3f1c',x+5,y+3,1,8);R(g,'#f2efe6',x+5,y+6,6,4);R(g,'#f08a2c',x+8,y+7,2,2);R(g,'#c8323a',x+6,y+6,2,1);return;}
   if(id==='bbot'||ITEMS[id]?.t==='lean'){const L=(ITEMS[id].lines||0)+(ITEMS[id].heavy?0.5:0);R(g,'#16161c',x+6,y,4,2);R(g,'#e8b878',x+7,y,2,2);R(g,'#16161c',x+4,y+2,8,10);R(g,'#4fa8e0',x+5,y+2,6,2);R(g,'#dfe9f2',x+5,y+4,6,7);if(L){const h=Math.min(7,L*2);R(g,'#7d2bbf',x+5,y+11-h,6,h);R(g,'#b06ae8',x+5,y+11-h,6,1);}R(g,'#ffffff',x+5,y+5,1,4);return;}
@@ -3025,6 +3027,7 @@ function openTalk(e){if(law.jail){if(e.type==='inmate'&&tkE!==e&&!(e.dead||e.fig
 let tkS='hi',tk=null;
 const WANT={joint:0.8,budk:0.7,budz:0.65,coke:.35,fblunt:0.85,fjoint:0.8,oce:0.85,amelt:0.85,pizz:0.85,beeb:0.45,cig:0.12,blunt:0.8,buha:0.85,buhaf:0.85,drang:0.85,bdip:0.85,boub:0.85,bdig:0.85,xan:0.35,xanb:0.35,k56:0.3,k56f:0.3,addy:0.55,m10:0.3,m20:0.3,m30:0.35,m10f:0.3,m20f:0.3,m30f:0.35,bud:0.75,hotdog:0.08,chips:0.08,water:0.1,soda:0.08},DRUG={joint:1,budk:1,budz:1,coke:1,oce:1,amelt:1,pizz:1,blunt:1,buha:1,bud:1,buhaf:1,drang:1,bdip:1,boub:1,bdig:1,k56:1,k56f:1,addy:1,m10:1,m20:1,m30:1,m10f:1,m20f:1,m30f:1,xan:1,xanb:1,fblunt:1,fjoint:1};
 const NICS={beeb:1,cig:1},canSell=id=>!!(DRUG[id]||NICS[id]);
+for(const id in PBZ){const b=id.replace('b','');SELL[id]=SELL[b];WANT[id]=WANT[b];DRUG[id]=1;}
 for(const id of mixedBars){SELL[id]=SELL.xan;WANT[id]=WANT.xan;DRUG[id]=1;}
 for(const L in LACEB){WANT[L]=WANT[LACEB[L]];DRUG[L]=1;SELL[L]=SELL[LACEB[L]];}
 for(const id of leanIds){SELL[id]=[160*(ITEMS[id].lines||0.5),0.5];WANT[id]=0.3;DRUG[id]=1;}
@@ -3362,7 +3365,7 @@ function tickEffects(){
   if(P.bedWake>0){if(P.held||P.pillT||P.vx||P.vy||P.pun||scene!=='home')P.bedWake=0;else P.bedWake--;}
   if(P.pillT>0){
     if(--P.pillT===24){
-      const d=ITEMS[P.pillId];SFX.drink();if(!d.addy)P.nodM=P.nod=pillEnd;if(d.addy){P.addyT=3600;say('YOU SWALLOWED AN ADDY. YOU FEEL FAST AS HELL');floatText(P.x-14,P.y-44,'SPEED UP','#ff8a2a');}else say('YOU SWALLOWED A'+(d.bar?' ':'N ')+d.n+'...');if(!d.addy)dose(d.bar?'bz':'op',d.bar?(d.braz?0.42:0.24):(d.mg||10)*0.011);if(d.o)dose('op',0.3);if(d.f)dose('op',0.34);if(d.c)dose('ck',0.35);
+      const d=ITEMS[P.pillId];SFX.drink();if(!d.addy)P.nodM=P.nod=pillEnd;if(d.addy){P.addyT=3600;say('YOU SWALLOWED AN ADDY. YOU FEEL FAST AS HELL');floatText(P.x-14,P.y-44,'SPEED UP','#ff8a2a');}else say('YOU SWALLOWED A'+(d.bar?' ':'N ')+d.n+'...');if(!d.addy)dose(d.bar?'bz':'op',d.bar?(d.braz?0.42:0.24):(d.mg||10)*0.011);if(d.o)dose('op',0.3);if(d.f)dose('op',0.34);if(d.c)dose('ck',0.35);if(d.braz&&!d.bar)dose('bz',0.42);
       pillWaves.push({kind:d.bar?'bar':'pill',age:0});
       if(d.o)pillWaves.push({kind:'pill',age:0});
       if(d.c)addEffect('rush');
@@ -3606,7 +3609,7 @@ function cartIcon(id){
   }
   if(id==='prom'||id==='bbot'||ITEMS[id].t==='lean'){const t=mk(48,36),tg=t.getContext('2d');if(id==='prom')promIcon(tg);else babyIcon(tg,id);g.drawImage(t,0,0,48,36,0,0,96,72);return cartIc[id]=c;}
   if(id==='addy'){const t=mk(34,34),tg=t.getContext('2d');addyBig(tg,17,16);g.drawImage(t,0,0,34,34,14,2,68,68);return cartIc[id]=c;}
-  if(ITEMS[id].t==='pill'){const d=ITEMS[id].mg/10-1,t=mk(34,34),tg=t.getContext('2d');noOut=1;try{bigPill(tg,17,16,pcOf(d)+(ITEMS[id].f?6:0),ITEMS[id].k56?4:d,ITEMS[id].k56?0.8:1);}finally{noOut=0;}g.drawImage(t,0,0,34,34,14,2,68,68);return cartIc[id]=c;}
+  if(ITEMS[id].t==='pill'){const d=ITEMS[id].mg/10-1,t=mk(34,34),tg=t.getContext('2d');noOut=1;try{bigPill(tg,17,16,pcOf(d)+(ITEMS[id].f||ITEMS[id].braz?6:0),ITEMS[id].k56?4:d,ITEMS[id].k56?0.8:1);}finally{noOut=0;}g.drawImage(t,0,0,34,34,14,2,68,68);return cartIc[id]=c;}
   if(FULLK[id]==='b'){
     const ground={};drawPenOn({gnd:ground,smoking:true,smokeI:ITEMS[id].si,hitM:0,inh:0,blinkT:0});
     const h=ground.H;g.drawImage(penM,0,0,8,h,36,36-3*h/2,24,h*3);
@@ -3830,7 +3833,7 @@ function hopperItem(k,d){
   if(!cr.hopK||cr.hopK==='oxy'||k==='braz')cr.hopK=k;
   cr.hop=Math.min(1,(cr.hop||0)+d);cr.mix=Math.min(cr.mix??1,.999)*Math.max(0,1-d*6);
 }
-const pillId=o=>o.d===3?barId(o.k==='braz'?'xanb':'xan',o.oxy,o.coke,o.f):o.d===4?'k56'+(o.f?'f':''):'m'+(o.d+1)+'0'+(o.f?'f':'');
+const pillId=o=>o.d===3?barId(o.k==='braz'?'xanb':'xan',o.oxy,o.coke,o.f):o.d===4?'k56'+(o.k==='braz'?'b':'')+(o.f?'f':''):'m'+(o.d+1)+'0'+(o.k==='braz'?'b':'')+(o.f?'f':'');
 const pcOf=d=>[2,1,0,1,2][d]||0,PCOL=['#7fb8ff','#f2f0ea','#ff9bd0','#8fe0a0','#ffd24a','#aeb4be','#5f8fd0','#ddd3a8','#e07fae','#e9efdf','#eeebe2'],DIES=[['M10','d10'],['M20','d20'],['M30','d30'],['XAN','dxa'],['K56','dk5']];
 function smallPill(g,x,y,c,d){R(g,OUT,x+1,y-1,5,1);R(g,OUT,x,y,7,3);R(g,OUT,x+1,y+3,5,1);R(g,PCOL[c],x+1,y,5,3);R(g,'#ffffff',x+1,y,2,1);
   g.globalAlpha=0.35;R(g,'#000000',x+1,y+2,5,1);R(g,'#000000',x+2,y,1,2);R(g,'#000000',x+4,y,1,2);R(g,'#000000',x+3,y+(d?1:0),1,1);if(d===2)R(g,'#000000',x+3,y,1,1);g.globalAlpha=1;}
@@ -3858,7 +3861,7 @@ function pillStep(g,x,y,t){
   cr.mix=1;cr.hold=cr.hold||0;if(cr.hop<=0.001)cr.mix=1;
   if(cr.drag==='stir'){const dd=Math.min(8,Math.hypot(x-cr.pmx,y-cr.pmy));if(dd>0.5&&cr.mix<1){cr.mix=Math.min(1,cr.mix+dd*0.006);if(t%5===0)rustle();if(t%3===0)cr.fx.push({x:mx+22+rnd(-10,10),y:my+8,vx:rnd(-0.5,0.5),vy:-rnd(0.2,0.7),l:12,c:'#eaf5ff'});if(cr.mix>=1)SFX.ding();}}
   if(cr.dieDrag!=null&&cr.drag!=='die'){if(inR('pbody',x,y,6)){cr.die=cr.dieDrag;cr.dieB=8;cr.thump=4;SFX.magIn();noise(0.05,180,0.2,'lowpass');}else SFX.click();cr.dieDrag=null;}
-  const need=cr.die===3?0.1:cr.die===4?0.05:0.05*(cr.die+1),benz=cr.hopK==='alp'||cr.hopK==='braz',ready=!cr.out&&(!cr.hopC||benz)&&cr.hasDie&&cr.hop>=need-0.001&&cr.mix>=1&&(cr.die===3)===benz;
+  const need=cr.die===3?0.1:cr.die===4?0.05:0.05*(cr.die+1),benz=cr.hopK==='alp'||cr.hopK==='braz',ready=!cr.out&&(!cr.hopC||benz)&&cr.hasDie&&cr.hop>=need-0.001&&cr.mix>=1&&((cr.die===3)===benz||cr.die!==3&&cr.hopK==='braz'&&cr.hopO);
   if(cr.slam&&cr.arm){cr.slam=false;cr.arm=false;
     if(!ready){cr.thump=4;noise(0.05,220,0.18,'lowpass');SFX.deny();cr.warn=70;}
     else{cr.thump=10;cr.hop=Math.max(0,cr.hop-need);cr.out={c:cr.die===3?(cr.hopK==='braz'?9:(cr.hopF||cr.hopO||cr.hopC)?10:1):cr.pc+(cr.hopF||cr.hopO||cr.hopC?6:0),d:cr.die,oxy:!!cr.hopO,coke:!!cr.hopC,f:!!cr.hopF,k:cr.hopK,t:0};
@@ -3898,7 +3901,7 @@ function pillStep(g,x,y,t){
       const w=Math.max(2,Math.round(41*k)),h=Math.max(1,Math.round(15*k));
       g.save();g.imageSmoothingEnabled=false;g.drawImage(cartIcon(pillId(o)),6,19,82,30,mx+22-(w>>1),cy-(h>>1),w,h);g.restore();
     }else bigPill(g,mx+22,cy,o.c,o.d,k);}
-  if(cr.hasDie&&cr.hop>0.001&&(cr.die===3)!==(cr.hopK==='alp'||cr.hopK==='braz'))ptext(g,cr.die===3?'BAR DIE NEEDS APROZOLAM OR BRAZOLAM':'M DIES NEED OXY POWDER',96,30,(t>>4)%2?'#ffd24a':'#ff9b9b');
+  if(cr.hasDie&&cr.hop>0.001&&(cr.die===3)!==(cr.hopK==='alp'||cr.hopK==='braz')&&!(cr.die!==3&&cr.hopK==='braz'&&cr.hopO))ptext(g,cr.die===3?'BAR DIE NEEDS APROZOLAM OR BRAZOLAM':cr.hopK==='braz'?'ADD OXY POWDER TO PRESS IT WITH THIS DIE':'M DIES NEED OXY POWDER',96,30,(t>>4)%2?'#ffd24a':'#ff9b9b');
   if(!cr.hasDie)ptext(g,'NO DIE IN - TAKE ONE FROM YOUR BAG',126,30,(t>>4)%2?'#ffd24a':'#c9c5da');
   // preview pill
   
