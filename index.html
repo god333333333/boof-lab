@@ -2954,7 +2954,7 @@ function stkDrop(key){if(key==='c'){carry=null;return;}const p=key.split(':');co
 function syncStk(){for(const id in inv){if(!ITEMS[id]||!STK(id))continue;const now=bagKeys(id);if(!now.length)continue;const old=stkKey[id]||[],am=stkAmt[id]||[],pool=[];
   for(let i=0;i<old.length;i++)if(!now.includes(old[i]))pool.push(am[i]);
   const out=now.map(key=>{const j=old.indexOf(key);if(j>=0)return am[j];return pool.length?pool.shift():0;});
-  let d=inv[id]-out.reduce((a,v)=>a+v,0);if(d>0)out[0]+=d;for(let j=out.length-1;d<0&&j>=0;j--){const t=Math.min(out[j],-d);out[j]-=t;d+=t;}
+  let d=inv[id]-out.reduce((a,v)=>a+v,0);if(d>0)out[0]+=d;if(d<0&&tkPref>=0&&slots[tkPref]===id){const pk=now.indexOf('0:'+tkPref);if(pk>=0){const t=Math.min(out[pk],-d);out[pk]-=t;d+=t;}}for(let j=out.length-1;d<0&&j>=0;j--){const t=Math.min(out[j],-d);out[j]-=t;d+=t;}
   for(let j=out.length-1;j>=0;j--)if(out[j]<=0&&out.length>1){stkDrop(now[j]);now.splice(j,1);out.splice(j,1);}
   stkKey[id]=now;stkAmt[id]=out;}
   for(const id in stkKey)if(!inv[id]){delete stkKey[id];delete stkAmt[id];}}
@@ -2968,12 +2968,14 @@ function fixInv(){const cs=conts();
   for(const a of cs)for(let i=0;i<a.length;i++)if(a[i]&&!inv[a[i]])a[i]=null;
   if(carry&&!inv[carry])carry=null;
   for(const id in inv){let n=carry===id?1:0;for(const a of cs)for(const v of a)if(v===id)n++;const want=STK(id)?clamp(n,1,inv[id]):inv[id];
+    if(n>want&&tkPref>=0&&slots[tkPref]===id){slots[tkPref]=null;n--;}
     while(n>want){let ok=false;for(const a of[bag,slots,craftS]){const i=a.lastIndexOf(id);if(i>=0){a[i]=null;ok=true;break;}}if(!ok)break;n--;}
     while(n<want){place(id);n++;}}
   syncBags();
 }
 function addItem(id,q,keep){if(!keep&&unk[id])delete unk[id];inv[id]=(inv[id]||0)+q;fixInv();cache.q=null;}
-function takeItem(id,q){inv[id]=(inv[id]||0)-q;if(inv[id]<=0){delete inv[id];if(P.held===id)setHeld(null);}fixInv();syncMask();cache.q=null;}
+let tkPref=-1,hkUse=0;
+function takeItem(id,q){const hk=P.hk,pf=(P.held===id||hkUse)?(hk!=null&&slots[hk]===id?hk:slots.indexOf(id)):-1;tkPref=pf;inv[id]=(inv[id]||0)-q;if(inv[id]<=0){delete inv[id];if(P.held===id)setHeld(null);}fixInv();tkPref=-1;if(pf>=0&&slots[pf]!==id&&P.held===id)setHeld(null);syncMask();cache.q=null;}
 function leanSip(id){const d=ITEMS[id];if(!d||!inv[id])return;let fl='';
  if(id==='prom'){let key=heldKey(),j=bagKey.prom?bagKey.prom.indexOf(key):-1;if(j<0){j=(bagAmt.prom||[]).findIndex(v=>v>0.004);key=j>=0?bagKey.prom[j]:null;}if(j<0)return;const am=bagAmt.prom[j]-0.05;if(am<=0.004)snCommit({bag:{id:'prom',key,amt:0}});else bagAmt.prom[j]=am;}
  else{fl=d.fl||'';const left=d.lines+(d.heavy?0.5:0)-0.5,L=Math.floor(left+0.01),nid=left<0.25?'bbot':leanId(L,left-L>=0.4,fl);takeItem(id,1);addItem(nid,1);if(P.held!==id)setHeld(nid);}
@@ -2994,11 +2996,11 @@ function useItem(id){
   const d=ITEMS[id];if(!d||!inv[id]||P.dead||P.ko>0||P.pillT>0||P.actionT>0)return;
   if(d.t==='snort')openSnort(id);
   else if(BAGK[id]||d.t==='smoke'||d.t==='gun'||d.t==='food')setHeld(id);
-  else if(d.t==='salv'){if(SALV.t>0)return;if(state==='ui'&&uiKind==='inv')closeUI();setHeld(null);takeItem(id,1);P.pillId=id;P.pillT=52;P.pun=0;P.auto=null;mouse.down=false;}
+  else if(d.t==='salv'){if(SALV.t>0)return;if(state==='ui'&&uiKind==='inv')closeUI();{const wh=P.held===id;setHeld(null);hkUse=wh?1:0;takeItem(id,1);hkUse=0;}P.pillId=id;P.pillT=52;P.pun=0;P.auto=null;mouse.down=false;}
   else if(d.t!=='pill'&&d.t!=='mask'&&d.t!=='gmask'){if(P.held!==id)setHeld(id);}
   else if(d.t==='pill'){
     if(state==='ui'&&uiKind==='inv')closeUI();
-    setHeld(null);takeItem(id,1);P.pillId=id;P.pillT=52;P.pun=0;P.auto=null;mouse.down=false;
+    {const wh=P.held===id;setHeld(null);hkUse=wh?1:0;takeItem(id,1);hkUse=0;}P.pillId=id;P.pillT=52;P.pun=0;P.auto=null;mouse.down=false;
   }
   else if(d.t==='mask'||d.t==='gmask'){if(head[0]===id){head[0]=null;place(id);syncMask();SFX.cloth();say(d.n+' OFF');}else if(P.held===id)wearMask(id);else setHeld(id);}
 }
