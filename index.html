@@ -1189,6 +1189,7 @@ const LACEB={};for(const k in CARTS){const f=CARTS[k].full;if(f==='buha')continu
 const ROLLK=['joint','blunt','fjoint','fblunt'];for(const b of ROLLK)for(let m=1;m<32;m++){let fl='';for(let k=0;k<5;k++)if(m>>k&1)fl+='fbcoa'[k];const id=b+'_'+fl;LACEB[id]=b;
   ITEMS[id]=Object.assign({},ITEMS[b],{lfl:fl,lf:fl.includes('f')?1:0,braz:fl.includes('b'),mixed:!!fl.replace(/[fb]/g,''),mn:'LACED '+ITEMS[b].n+' ('+[...fl].map(c=>LN_NM[c]).join('+')+')',md:'YOU ROLLED POWDER INTO IT. NOBODY CAN SEE IT'});}
 const isRoll=id=>ROLLK.includes(LACEB[id]||id);
+function zbIc(g,x,y,zip,a,b){for(const[c,i,j,w,h]of[['#0b0812',3,0,10,12],['#dfe6ea',4,1,8,10],['#9aa7ae',4,1,8,1],[zip,4,2,8,1],['#f6fbff',5,4,6,6],[a,5,6,6,4],[b,6,8,3,2],[b,9,7,1,1],['#ffffff',6,6,2,1],['#ffffff',9,8,1,1]])R(g,c,x+i,y+j,w,h);}
 function icon(g,id,x,y){ // 16x12 cell
   if(typeof KITIC!=='undefined'&&KITIC&&KITIC[id]){for(const[c,a,b,w,h]of KITIC[id])R(g,c,x+a,y+b,w,h);return;}
   if(typeof FOODX!=='undefined'&&FOODX&&FOODX[id]){for(const[c,a,b,w,h]of FOODX[id].ic)R(g,c,x+a,y+b,w,h);return;}
@@ -1227,18 +1228,18 @@ function icon(g,id,x,y){ // 16x12 cell
     case 'gbox':R(g,'#16161c',x+3,y+0,10,12);R(g,'#efe3b8',x+4,y+0,8,12);R(g,'#5a2c1a',x+5,y+1,6,10);R(g,'#e0b04a',x+6,y+2,4,1);R(g,'#e0b04a',x+6,y+4,4,1);R(g,'#d2483f',x+6,y+6,2,2);R(g,'#ff8a2a',x+8,y+6,2,2);R(g,'#e0b04a',x+6,y+9,4,1);break;
     case 'drang':R(g,'#cfe6f0',x+7,y+0,2,2);R(g,'#f2f0ea',x+4,y+2,8,2);R(g,'#e6e2d8',x+4,y+4,8,5);R(g,'#e6e2d8',x+5,y+9,6,3);R(g,'#16161c',x+5,y+5,4,5);R(g,'#ff6bd6',x+6,y+6,2,1);R(g,'#4fd6ff',x+6,y+8,2,1);R(g,'#ff6bd6',x+10,y+6,1,3);break;
     case 'dbox':R(g,'#f2f0ea',x+5,y+0,6,3);R(g,'#c9ced8',x+5,y+2,6,1);R(g,'#2a1a3a',x+4,y+3,8,9);R(g,'#ff8a2a',x+4,y+3,8,2);R(g,'#ff8a2a',x+5,y+5,1,2);R(g,'#ff8a2a',x+9,y+5,1,1);R(g,'#f2f0ea',x+5,y+7,6,4);R(g,'#ff6bd6',x+6,y+8,4,1);break;
-    case 'coke':R(g,'#8a909c',x+3,y+1,10,11);R(g,'#dfe6ea',x+4,y+2,8,9);R(g,'#64e4ce',x+4,y+2,8,2);R(g,'#f9fbff',x+5,y+7,6,4);R(g,'#c9ced8',x+5,y+10,6,1);break;
-    case 'oxy':R(g,'#8a909c',x+3,y+1,10,11);R(g,'#dfe6ea',x+4,y+2,8,9);R(g,'#4fa8e0',x+4,y+2,8,2);R(g,'#bfe0ff',x+5,y+7,6,4);R(g,'#9fc4e8',x+5,y+10,6,1);break;
+    case 'coke':zbIc(g,x,y,'#64e4ce','#f9fbff','#c9ced8');break;
+    case 'oxy':zbIc(g,x,y,'#4fa8e0','#bfe0ff','#9fc4e8');break;
     case 'k56':case 'k56f':{const c=id.length>3?'#e07fae':'#ff9bd0';R(g,'#16161c',x+6,y+2,4,8);R(g,'#16161c',x+5,y+3,6,6);R(g,'#16161c',x+4,y+4,8,4);R(g,c,x+6,y+3,4,6);R(g,c,x+5,y+4,6,4);R(g,'#ffffff',x+6,y+4,2,1);R(g,shade(c,-40),x+6,y+8,4,1);R(g,shade(c,-40),x+9,y+5,1,3);R(g,shade(c,-22),x+7,y+6,2,1);break;}
     case 'addy':{R(g,'#16161c',x+4,y+3,8,7);R(g,'#16161c',x+3,y+4,10,5);R(g,'#ff8a2a',x+5,y+4,6,5);R(g,'#ff8a2a',x+4,y+5,8,3);R(g,'#ffc08a',x+5,y+4,3,1);R(g,'#c05a10',x+8,y+5,1,3);R(g,'#c05a10',x+5,y+8,6,1);break;}
     case 'm10':case 'm20':case 'm30':case 'm10f':case 'm20f':case 'm30f':{const L=id.length>3,c=id[1]==='1'?(L?'#e07fae':'#ff9bd0'):id[1]==='2'?(L?'#ddd3a8':'#f2f0ea'):(L?'#5f8fd0':'#7fb8ff');R(g,'#16161c',x+5,y+3,6,6);R(g,'#16161c',x+4,y+4,8,4);R(g,c,x+5,y+4,6,4);R(g,'#ffffff',x+6,y+4,3,1);R(g,shade(c,-40),x+5,y+7,6,1);break;}
     case 'fblunt':R(g,'#16161c',x+0,y+3,15,7);R(g,'#7a5230',x+1,y+4,12,5);R(g,'#a87250',x+1,y+4,12,1);R(g,'#5a3a20',x+1,y+8,12,1);R(g,'#6b4028',x+5,y+5,1,3);R(g,'#6b4028',x+9,y+5,1,3);R(g,'#3f8f55',x+13,y+4,1,5);R(g,'#6fd07f',x+13,y+5,1,1);break;
     case 'fjoint':R(g,'#16161c',x+0,y+3,15,7);R(g,'#d9a05a',x+1,y+4,4,5);R(g,'#f2f0ea',x+5,y+4,8,5);R(g,'#ffffff',x+5,y+4,8,1);R(g,'#cfc9bb',x+5,y+8,8,1);R(g,'#3f8f55',x+13,y+4,1,5);break;
-    case 'alp':R(g,'#8a909c',x+3,y+1,10,11);R(g,'#dfe6ea',x+4,y+2,8,9);R(g,'#e0b04a',x+4,y+2,8,2);R(g,'#fff6d8',x+5,y+7,6,4);R(g,'#d8c99a',x+5,y+10,6,1);break;
-    case 'braz':R(g,'#8a909c',x+3,y+1,10,11);R(g,'#dfe6ea',x+4,y+2,8,9);R(g,'#5fe08a',x+4,y+2,8,2);R(g,'#d8f0d0',x+5,y+7,6,4);R(g,'#a8c8a0',x+5,y+10,6,1);break;
+    case 'alp':zbIc(g,x,y,'#e0b04a','#fff6d8','#d8c99a');break;
+    case 'braz':zbIc(g,x,y,'#5fe08a','#d8f0d0','#a8c8a0');break;
     case 'dxa':R(g,'#16161c',x+0,y+2,16,9);R(g,'#c9ced8',x+1,y+3,14,7);R(g,'#e8ecf2',x+1,y+3,14,1);R(g,'#8a909c',x+1,y+9,14,1);R(g,'#16161c',x+3,y+5,10,3);R(g,'#3a3a45',x+4,y+6,8,1);R(g,'#8a909c',x+5,y+5,1,3);R(g,'#8a909c',x+8,y+5,1,3);R(g,'#8a909c',x+11,y+5,1,3);break;
     case 'd10':case 'd20':case 'd30':case 'dk5':gdisc(g,x+8,y+6,5,'#16161c');gdisc(g,x+8,y+6,4,'#c9ced8');gdisc(g,x+8,y+6,2,'#8a909c');R(g,'#e0b04a',x+7,y+5,2,2);R(g,id==='d10'||id==='dk5'?'#ff9bd0':id==='d20'?'#f2f0ea':'#7fb8ff',x+12,y+1,2,2);break;
-    case 'fent':R(g,'#8a909c',x+3,y+1,10,11);R(g,'#dfe6ea',x+4,y+2,8,9);R(g,'#4fa8e0',x+4,y+2,8,2);R(g,'#ffffff',x+5,y+7,6,4);R(g,'#c9ced8',x+5,y+10,6,1);break;
+    case 'fent':zbIc(g,x,y,'#4fa8e0','#ffffff','#c9ced8');break;
     case 'box':R(g,'#16161c',x+4,y+0,8,12);R(g,'#e0b04a',x+6,y+2,4,1);R(g,'#e0b04a',x+7,y+4,2,2);R(g,'#f2d21f',x+4,y+9,8,3);break;
     case 'scis':R(g,'#0b0812',x+2,y+6,6,6);R(g,'#d2483f',x+3,y+7,4,4);R(g,'#0b0812',x+4,y+8,2,2);R(g,'#ff7a6e',x+3,y+7,2,1);R(g,'#0b0812',x+8,y+6,6,6);R(g,'#d2483f',x+9,y+7,4,4);R(g,'#0b0812',x+10,y+8,2,2);R(g,'#ff7a6e',x+9,y+7,2,1);for(let k=0;k<6;k++){R(g,'#0b0812',x+5+k,y+5-k,3,2);R(g,'#0b0812',x+8-k,y+5-k,3,2);}for(let k=0;k<5;k++){R(g,'#e8ecf2',x+6+k,y+5-k,1,1);R(g,'#aab2c0',x+9-k,y+5-k,1,1);}R(g,'#ffc83d',x+7,y+5,2,1);break;
     case 'spr1':case 'spr2':case 'spr3':{const c=SPY[id].c;R(g,'#0b0812',x+4,y+4,8,8);R(g,c,x+5,y+5,6,6);R(g,'#ffffff',x+5,y+5,1,6);R(g,'#f2f0ea',x+6,y+7,4,2);R(g,'#0b0812',x+5,y+0,6,4);R(g,'#e8ecf2',x+6,y+1,4,2);R(g,'#0b0812',x+2,y+1,3,2);R(g,'#e8ecf2',x+3,y+1,2,1);R(g,'#0b0812',x+9,y+3,3,2);R(g,'#8a909c',x+10,y+3,1,2);R(g,c,x+0,y+0,1,1);R(g,c,x+1,y+3,1,1);R(g,c,x+0,y+5,1,1);break;}
@@ -5514,6 +5515,7 @@ function stepCraft(){
   cr.pmx=x;cr.pmy=y;if(t%6===0)paintCraft();
 }
 // laptop
+function shopPic(g,id){g.imageSmoothingEnabled=false;if(powderStyle[id]){zipArt(g,id,12,13,48,64,0.85);return;}if(hiIc(id)){g.drawImage(cartIcon(id),0,0,96,72,-12,9,96,72);return;}g.save();g.translate(12,27);g.scale(3,3);icon(g,id,0,0);g.restore();}
 const PRODUCTS=[
  {id:'box',q:3,price:24,t:'BUHA 2G 3rd Generation, Mango Madness. Empty all-in-one with box, 3 pack',r:'4.6',n:'2,184',draw:g=>{drawBuhaBox(g,3,3);drawBuhaPen(g,44,26,0);}},
  {id:'bud',q:7,price:35,t:'Reggie Flower, 7 nugs in a smell-proof bag. Street markup, growing your own is way cheaper',r:'4.8',n:'9,410',draw:g=>{R(g,'#dfe6ea',10,12,52,68);R(g,'#c4ced4',10,12,52,6);R(g,'#f2f0ea',12,20,48,58);const r=mulberry(4);for(let k=0;k<7;k++){const x=22+(k%3)*14+(r()*4|0),y=36+((k/3)|0)*14+(r()*4|0);gdisc(g,x,y,6,'#3f8f55');gdisc(g,x+2,y-2,4,'#4fae6a');gdisc(g,x-2,y+2,2,'#6fd07f');R(g,'#ff9b5b',x-3,y-3,1,2);R(g,'#ff9b5b',x+3,y+1,2,1);}}},
@@ -5571,20 +5573,20 @@ const PRODUCTS=[
    R(g,'#f2f0ea',6,44,26,30);ptext(g,'DRANGS',8,47,'#ff6bd6');R(g,'#8a4fd6',8,55,22,1);gdisc(g,14,64,4,'#ffc83d');gdisc(g,24,64,4,'#ff6b9b');R(g,'#4fae6a',13,59,2,2);R(g,'#4fae6a',23,59,2,2);
    R(g,'#cfe6f0',52,22,6,6);R(g,'#f2f0ea',42,28,26,6);R(g,'#dcd8cc',42,33,26,1);R(g,'#ece8de',43,34,24,30);R(g,'#ece8de',45,64,20,16);R(g,'#dcd8cc',43,34,2,30);R(g,'#c9c5b8',47,38,14,3);
    R(g,'#16161c',46,44,16,26);R(g,'#ff6bd6',48,46,10,2);R(g,'#f2f0ea',48,51,12,1);R(g,'#f2f0ea',48,54,9,1);R(g,'#4fd6ff',48,60,3,5);R(g,'#4fd6ff',52,60,3,5);R(g,'#5fe08a',57,62,1,3);R(g,'#ffc83d',59,62,1,3);ptext(g,'D',63,44,'#ff6bd6');}},
- {id:'fent',q:13,price:520,t:'Fentanyl, 13 zip bags. Bulk only, $500 minimum. No returns, no questions',r:'2.1',n:'31',draw:g=>icon(g,'fent',28,40)},
+ {id:'fent',q:13,price:520,t:'Fentanyl, 13 zip bags. Bulk only, $500 minimum. No returns, no questions',r:'2.1',n:'31',draw:g=>shopPic(g,'fent')},
  {id:'pillp',q:1,price:600,once:true,t:'TDP-0 Tablet Press, hand lever, steel hopper, M10 die included. Goes in your spare room',r:'4.2',n:'203',draw:g=>{R(g,'#16161c',14,70,44,10);R(g,'#3a3a45',15,71,42,8);R(g,'#16161c',20,30,32,42);R(g,'#3a6ea8',21,31,30,40);R(g,'#5a8ec8',21,31,4,40);R(g,'#16161c',28,46,16,14);R(g,'#c9ced8',34,46,4,8);R(g,'#16161c',16,10,40,22);R(g,'#c9ced8',17,11,38,8);R(g,'#9a9aa8',21,19,30,6);R(g,'#8a909c',26,25,20,5);R(g,'#16161c',51,24,16,6);R(g,'#8a909c',52,25,14,4);R(g,'#d2483f',62,20,8,10);}},
- {id:'d30',q:1,price:80,t:'M30 die set for the tablet press (30mg)',r:'4.6',n:'91',draw:g=>icon(g,'d30',28,40)},
- {id:'dk5',q:1,price:90,t:'K56 round die set for the tablet press. Stamps pink round 10mg pills',r:'4.5',n:'64',draw:g=>icon(g,'dk5',28,40)},
+ {id:'d30',q:1,price:80,t:'M30 die set for the tablet press (30mg)',r:'4.6',n:'91',draw:g=>shopPic(g,'d30')},
+ {id:'dk5',q:1,price:90,t:'K56 round die set for the tablet press. Stamps pink round 10mg pills',r:'4.5',n:'64',draw:g=>shopPic(g,'dk5')},
  {id:'addy',q:10,price:70,t:'ADDY 30mg orange tabs, 10 pack. Makes you fast for a minute, good for running. Low resale',r:'4.3',n:'977',draw:g=>{const t=mk(34,34),tg=t.getContext('2d');addyBig(tg,17,16);g.drawImage(t,0,0,34,34,4,10,60,60);g.drawImage(t,0,0,34,34,40,34,40,40);}},
- {id:'dxa',q:1,price:70,t:'XAN bar die set for the tablet press. Stamps 2mg bars',r:'4.4',n:'212',draw:g=>icon(g,'dxa',28,40)},
- {id:'salv',q:5,price:60,t:'Salvia 40x leaf extract, 5 bags. Short, extremely weird trip. Nobody asks for it unless it is trending',r:'2.9',n:'666',draw:g=>icon(g,'salv',28,40)},
+ {id:'dxa',q:1,price:70,t:'XAN bar die set for the tablet press. Stamps 2mg bars',r:'4.4',n:'212',draw:g=>shopPic(g,'dxa')},
+ {id:'salv',q:5,price:60,t:'Salvia 40x leaf extract, 5 bags. Short, extremely weird trip. Nobody asks for it unless it is trending',r:'2.9',n:'666',draw:g=>shopPic(g,'salv')},
  {id:'coke',q:14,price:1050,t:'Cocaine, half zip (14 grams). Bulk only, $1,000 minimum',r:'4.1',n:'182',draw:g=>zipArt(g,'coke',14,16,44,60)},
- {id:'alp',q:9,price:540,t:'Aprozolam powder, 9 zip bags. Bulk only, $500 minimum. Each bag makes 10 bars',r:'4.7',n:'88',draw:g=>icon(g,'alp',28,40)},
- {id:'prom',q:5,price:5000,t:'Promethazine w/ codeine syrup, 5 pints. Bulk only, $5,000 minimum. $1,000 a bottle, 10 lines each',r:'4.7',n:'312',draw:g=>icon(g,'prom',28,40)},
- {id:'braz',q:20,price:500,t:'Brazolam powder, 20 zip bags. Bulk only, $500 minimum. Each bag makes 10 bars',r:'2.1',n:'1,904',draw:g=>icon(g,'braz',28,40)},
- {id:'d10',q:1,price:50,t:'M10 die set for the tablet press (10mg). Spare for when you lose yours',r:'4.5',n:'58',draw:g=>icon(g,'d10',28,40)},
- {id:'d20',q:1,price:60,t:'M20 die set for the tablet press (20mg)',r:'4.5',n:'64',draw:g=>icon(g,'d20',28,40)},
- {id:'oxy',q:9,price:540,t:'Oxycodone powder, 9 zip bags. Bulk only, $500 minimum. Each bag makes 20 pills',r:'3.3',n:'140',draw:g=>icon(g,'oxy',28,40)},
+ {id:'alp',q:9,price:540,t:'Aprozolam powder, 9 zip bags. Bulk only, $500 minimum. Each bag makes 10 bars',r:'4.7',n:'88',draw:g=>shopPic(g,'alp')},
+ {id:'prom',q:5,price:5000,t:'Promethazine w/ codeine syrup, 5 pints. Bulk only, $5,000 minimum. $1,000 a bottle, 10 lines each',r:'4.7',n:'312',draw:g=>shopPic(g,'prom')},
+ {id:'braz',q:20,price:500,t:'Brazolam powder, 20 zip bags. Bulk only, $500 minimum. Each bag makes 10 bars',r:'2.1',n:'1,904',draw:g=>shopPic(g,'braz')},
+ {id:'d10',q:1,price:50,t:'M10 die set for the tablet press (10mg). Spare for when you lose yours',r:'4.5',n:'58',draw:g=>shopPic(g,'d10')},
+ {id:'d20',q:1,price:60,t:'M20 die set for the tablet press (20mg)',r:'4.5',n:'64',draw:g=>shopPic(g,'d20')},
+ {id:'oxy',q:9,price:540,t:'Oxycodone powder, 9 zip bags. Bulk only, $500 minimum. Each bag makes 20 pills',r:'3.3',n:'140',draw:g=>shopPic(g,'oxy')},
  {id:'press',q:1,price:250,once:true,t:'4-Ton Rosin Press with heated plates',r:'4.4',n:'612',draw:g=>{prT=1;drawPress(g,6,20,0.35,1,false);prT=0;}},
  {id:'press2',q:1,price:900,once:true,t:'HEATWAVE 12-Ton Rosin Press. Hotter plates, squeezes buds almost twice as fast',r:'4.6',n:'240',draw:g=>{prT=2;drawPress(g,6,20,0.35,1,false);prT=0;}},
  {id:'press3',q:1,price:2500,once:true,t:'BIGSQUISH 30-Ton hydraulic Rosin Press. Squeezes buds 3x faster',r:'4.8',n:'77',draw:g=>{prT=3;drawPress(g,6,20,0.35,1,false);prT=0;}},
@@ -5725,13 +5727,13 @@ const powderStyle={
  alp:['APROZOLAM','#f3c35f','#fff6d8'],braz:['BRAZOLAM','#5fe08a','#d8f0d0'],fent:['FENT','#fa766e','#eef0ff']
 };
 function zipArt(g,id,x,y,w,h,v=1){
-  const [,stripe,col]=powderStyle[id],r=(c,i,j,a,d)=>R(g,c,x+i,y+j,a,d);
-  r('#8a909c',0,0,w,h);r('#dfe6ea',2,2,w-4,h-4);
-  r(stripe,2,2,w-4,6);r('#16161c',2,7,w-4,1);
+  const [,stripe,col]=powderStyle[id],r=(c,i,j,a,d)=>R(g,c,x+i,y+j,a,d),m=col.match(/\w\w/g).map(q=>parseInt(q,16)),C=k=>'rgb('+m.map(q=>Math.min(255,Math.round(q*k)))+')';
+  r('#0b0812',0,0,w,h);r('#b9c4cc',1,1,w-2,h-2);r('#e9f0f4',2,8,w-4,h-10);r('#f8fbfd',3,9,2,h-13);
+  r('#8a97a0',1,2,w-2,5);r(stripe,1,3,w-2,2);r('#ffffff',2,3,w-4,1);r('#0b0812',1,7,w-2,1);
   const level=Math.round((h>=48?h-32:14)*v);
-  if(level>0){
-    r(col,6,h-4-level,w-12,level);r('#ffffff',8,h-7-level,w-17,3);r('#c9ced8',6,h-6,w-12,2);
-  }
+  if(level>0){const top=h-3-level,rn=mulberry(id.charCodeAt(0)*7+w);
+    r(C(0.9),3,top,w-6,level);r(col,3,top,w-6,Math.max(1,level-3));r('#ffffff',5,top,w-12,1);r(C(0.78),3,h-5,w-6,2);
+    for(let k=0;k<Math.round(level*(w-6)/22);k++){const px=3+(rn()*(w-8)|0),py=top+1+(rn()*Math.max(1,level-3)|0);r(k%3?C(0.82):'#ffffff',px,py,k%4?2:1,1);}}
   if(w>=40)acText(g,({alp:'APRO',braz:'BRAZ'})[id]||powderStyle[id][0],x+(w>>1),y+14,'#16161c');
 }
 function busyNow(){if(state!=='ui')return '';if(uiKind==='actions'&&act)return act.screen==='lean'?'pour':act.screen==='game'?'snort':'';if(uiKind==='craft')return cr.mode==='roll'?'roll':cr.mode==='snort'?'snort':'';return '';}
