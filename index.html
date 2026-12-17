@@ -4055,7 +4055,6 @@ function paintTalk(){
     add1('WHAT YOU LOOKING AT?',()=>{if((R===0||R===4)&&P.hp>30){endTalk();e.pickFight=60;lawSay(e,'SAY THAT AGAIN. I DARE YOU.',105);}else say_(['NOTHING MAN. CHILL.','THE WALL. SAME AS YESTERDAY.','YOU. YOU GOT A PROBLEM?']);});
     bye();if(!left)endSoon();return;}
   if(e.gp>0){
-    add('EMPTY YOUR POCKETS',()=>{if(e.robbed)npcSay(pick(["I GOT NOTHING LEFT, I SWEAR.","YOU ALREADY TOOK IT ALL."]));else{e.robbed=true;dropCash(e.x,e.y-12,Math.round(rnd(18,95)));SFX.cash();npcSay(stOf(e).r);}});
     add('WHY SHOULD I LET YOU GO?',()=>{e.whyN=(e.whyN||0)+1;npcSay(stOf(e).w[(e.whyN-1)%2]);});
     add('SHUT UP',()=>{e.quiet=900;npcSay(pick(['...OKAY. OKAY.','SORRY. SORRY.','...']));});
     add('GET OUT OF HERE',()=>{e.gp=0;e.free=420;endTalk();startle(e,true);e.freeze=false;e.sayS=pick(['THANK YOU. THANK YOU.','GOD BLESS YOU, MAN.',"I WON'T FORGET THIS."]);e.sayT=90;});
