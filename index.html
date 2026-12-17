@@ -546,6 +546,7 @@ button,input{font:inherit;color:#fff}
 #phone .rp button:hover{background:#35d96a;color:#04130a}
 #phone .rp button:active{transform:translate(calc(var(--s)*1px),calc(var(--s)*1px));box-shadow:none}
 #phone .rp i{color:#7d7aa0;font-size:calc(var(--s)*3.4px)}
+#phone .rp{flex:none;max-height:calc(var(--s)*92px);overflow-y:auto;overscroll-behavior:contain}#phone .mz{min-height:0}
 /* ===== worlds + lobby ===== */
 #wL{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--s)*3px) calc(var(--s)*6px);margin:calc(var(--s)*4px) 0}
 .wS{display:flex;gap:calc(var(--s)*2px)}
@@ -1089,7 +1090,7 @@ const MYLOOK=cleanLook({skin:1,hair:2,beard:1,shirt:1,pants:1});
 try{const o=JSON.parse(localStorage.getItem('sb_look2')||'null');if(o)Object.assign(MYLOOK,cleanLook(o));}catch(e){}
 
 /* ---------- scenes ---------- */
-const SC={street:{W:2250,out:true,solids:[],plats:[],hots:[],lamps:[],wins:[],cv:null},store:{W:260,ceil:186,solids:[],plats:[],hots:[],cv:null,fg:null},home:{W:160,ceil:179,solids:[],plats:[],hots:[],cv:null},room:{W:120,ceil:179,solids:[],plats:[],hots:[],cv:null},bath:{W:120,ceil:179,solids:[],plats:[],hots:[],cv:null},hall:{W:236,ceil:179,solids:[],plats:[],hots:[],cv:null}};
+const SC={street:{W:2250,out:true,solids:[],plats:[],hots:[],lamps:[],wins:[],cv:null},store:{W:260,ceil:186,solids:[],plats:[],hots:[],cv:null,fg:null},home:{W:160,ceil:179,solids:[],plats:[],hots:[],cv:null},room:{W:120,ceil:179,solids:[],plats:[],hots:[],cv:null},bath:{W:120,ceil:179,solids:[],plats:[],hots:[],cv:null},hall:{W:420,ceil:179,solids:[],plats:[],hots:[],cv:null}};
 let scene='street';
 const cur=()=>SC[scene];
 const RALFD=2020;let storeFrom='mart';
@@ -1302,7 +1303,7 @@ function buildHome(){
   // door with a rent notice
   R(g,'#2a2018',8,197,16,33);R(g,'#5f4128',9,198,14,32);R(g,'#4d3420',11,201,4,10);R(g,'#4d3420',17,201,4,10);R(g,'#4d3420',11,214,10,13);R(g,'#e0b04a',21,213,1,2);
   R(g,'#f2f0ea',12,202,7,6);R(g,'#d2483f',13,203,5,1);R(g,'#8a8680',13,205,5,1);R(g,'#8a8680',13,206,3,1);
-  S.hots.push({x:8,y:197,w:16,h:33,ax:16,label:'HALLWAY',to:'hall',get tx(){return HALLX[mySlot()]+8;},fn:useDoor});
+  S.hots.push({x:8,y:197,w:16,h:33,ax:16,label:'HALLWAY',to:'hall',get tx(){const v=visit&&NET.mem?NET.mem.indexOf(visit):-1;return HALLX[v>=0?Math.min(v,3):mySlot()]+8;},fn:useDoor});
   // door to the spare room, right corner
   g.save();g.translate(10,0);R(g,'#2a2018',127,197,14,33);R(g,'#4a3a2a',128,198,12,32);R(g,'#3d2f21',130,201,8,11);R(g,'#3d2f21',130,215,8,12);R(g,'#8a909c',129,213,1,2);g.restore();
   S.hots.push({x:137,y:197,w:14,h:33,ax:144,label:'SPARE ROOM',to:'room',tx:22,fn:useDoor});
@@ -1518,7 +1519,7 @@ function rareAcc(e,p,f){const g=ctx,hx=Math.round(p.head.x),hy=Math.round(p.head
 function makeRare(e,k){if(!e||!RARE[k])return;e.rare=k;e.undies=0;e.acc='';e.appT=0;e.appDone=0;if(RARE[k].x)Object.assign(e,RARE[k].x);e.look=cleanLook(Object.assign(randomLook(),RARE[k].look));e.look.mask=false;e.fighter=false;e.hobo=false;e.act=null;}
 function rareTry(){if(mpJoin())return;if(ents.filter(o=>o.rare&&!o.dead&&!o.gone).length>=2)return;const c=ents.filter(o=>o.type==='ped'&&!o.contact&&!o.hobo&&!o.grp&&!o.bo&&!o.rob&&!o.dead&&o.scene==='street'&&Math.abs(o.x-P.x)>300);if(c.length)makeRare(pick(c),pick(Object.keys(RARE)));}
 /* ---------- apartment hallway: 4 doors. yours is the first one, other players in your game get the next ones ---------- */
-const HALLX=[54,100,146,192];var visit=null;const VAPT={home:1,room:1,bath:1},VEXIT=/^(BACK|HALLWAY|SPARE ROOM|RESTROOM)$/;
+const HALLX=[54,100,146,192,238,284,330,376];var visit=null;const VAPT={home:1,room:1,bath:1},VEXIT=/^(BACK|HALLWAY|SPARE ROOM|RESTROOM)$/;
 const vis=()=>!!visit&&!!VAPT[scene];
 function visGrow(){if(!vis())return grow;const p=NET.peers[visit];try{const a=JSON.parse(p&&p.raw.gr||'[]');return Array.isArray(a)?a.slice(0,4).map(o=>({s:STRAIN[o[0]]?o[0]:null,g:clamp(+o[1]||0,0,1),w:o[2]?1:0})):[];}catch(e){return[];}}
 function visStep(){if(!visit||trans)return;if(!VAPT[scene]){visit=null;roomSync();return;}
@@ -1526,11 +1527,11 @@ function visStep(){if(!visit||trans)return;if(!VAPT[scene]){visit=null;roomSync(
   const p=NET.peers[visit];SC.room.cv=p&&p.raw.pp?SC.room.cvB:SC.room.cvA;}
 function mySlot(){if(!NET.code||!NET.opt.apt||!NET.st)return 0;return clamp(NET.mem.indexOf(NET.st.userId),0,3);}
 function hallWho(i){if(i===mySlot())return 'me';if(!NET.code||!NET.opt.apt)return null;const id=NET.mem[i];if(!id||(NET.st&&id===NET.st.userId))return null;const p=NET.peers[id];return p&&p.e&&p.e.tag||'P'+(i+1);}
-function hallDoor(i){const w=hallWho(i);
-  if(w==='me'){visit=null;useDoor({to:'home',tx:20});return;}
-  if(w&&NET.mem[i]){visit=NET.mem[i];useDoor({to:'home',tx:20});say('YOU ARE IN '+w+"'S ROOM. YOU CAN LOOK BUT YOU CAN'T TOUCH ANYTHING");return;}
+function hallDoor(i){const w=hallWho(i),D={to:'home',tx:20,x:HALLX[i],y:197,w:16,h:33,ax:HALLX[i]+8};
+  if(w==='me'){visit=null;useDoor(D);return;}
+  if(w&&NET.mem[i]){visit=NET.mem[i];useDoor(D);say('YOU ARE IN '+w+"'S ROOM. YOU CAN LOOK BUT YOU CAN'T TOUCH ANYTHING");return;}
   noise(0.08,140,0.25,'lowpass');noise(0.08,140,0.25,'lowpass',0.18);SFX.deny();
-  say(w?'ITS LOCKED. THATS '+w+"'S ROOM":'LOCKED. NOBODY LIVES HERE YET');}
+  say(w?'ITS LOCKED. THATS '+w+"'S ROOM":ents.some(e=>e.scene==='apt'&&e.aptI===i)?pick(['LOCKED. SOMEONE INSIDE YELLS: GO AWAY!','LOCKED. YOU HEAR A TV INSIDE','LOCKED. SOMEBODY IS HOME BUT NOT OPENING']):'LOCKED. YOUR NEIGHBORS LIVE HERE');}
 function buildHall(){
   const S=SC.hall,W=S.W,c=mk(W,270),g=c.getContext('2d'),r=(...a)=>R(g,...a),rn=mulberry(31);S.cv=c;
   r('#1c1a22',0,0,W,140);r('#2e2a26',0,140,W,38);r('#6b6252',0,177,W,2);r('#4a443b',0,179,W,1);
@@ -1542,16 +1543,16 @@ function buildHall(){
   // way out to the street
   r('#2a2018',8,197,14,33);r('#3d4a52',9,198,12,32);r('#9fd8f0',11,201,8,10);r('#cfeeff',12,202,1,7);r('#e0b04a',19,214,1,2);
   r('#c94b3b',8,190,14,5);r('#ffe17a',10,191,10,1);
-  for(let i=0;i<4;i++){const x=HALLX[i];
+  for(let i=0;i<HALLX.length;i++){const x=HALLX[i];
     r(OUT,x-2,195,20,36);r('#3a2a1e',x-1,196,18,34);r('#6b4a2e',x,197,16,33);r('#7d5836',x,197,16,1);
     r('#5a3d24',x+2,200,12,11);r('#5a3d24',x+2,214,12,13);r('#7d5836',x+3,201,10,1);r('#7d5836',x+3,215,10,1);
     r('#e0b04a',x+13,213,2,2);r('#fff3b0',x+13,213,1,1);r('#8a909c',x+7,205,2,2);
-    r(OUT,x+3,198,11,8);r('#d8c88a',x+4,199,9,6);ptext(g,'1'+'ABCD'[i],x+5,200,'#3a2a1e');
+    r(OUT,x+3,198,11,8);r('#d8c88a',x+4,199,9,6);ptext(g,'1'+'ABCDEFGH'[i],x+5,200,'#3a2a1e');
     r('#22222c',x+7,141,1,6);r('#3a3a45',x+5,147,5,1);r('#fff3b0',x+5,148,5,2);
     g.globalAlpha=0.08;g.fillStyle='#fff3b0';for(let k=0;k<6;k++)g.fillRect(x+3-k*2,150+k*7,10+k*4,7);g.globalAlpha=1;}
   r('#22222c',30,224,10,6);r('#3e6a3a',31,221,8,3);r('#5a8f4a',33,214,4,8);r('#4c7d42',29,216,4,6);r('#4c7d42',36,217,4,5);
   S.hots.push({x:8,y:197,w:14,h:33,ax:15,label:'OUTSIDE',to:'street',tx:426,fn:useDoor});
-  for(let i=0;i<4;i++)S.hots.push({x:HALLX[i],y:197,w:16,h:33,ax:HALLX[i]+8,get label(){const w=hallWho(i);return w==='me'?'YOUR ROOM  1'+'ABCD'[i]:w?'VISIT '+w+"'S ROOM":'1'+'ABCD'[i];},fn:()=>hallDoor(i)});
+  for(let i=0;i<HALLX.length;i++)S.hots.push({x:HALLX[i],y:197,w:16,h:33,ax:HALLX[i]+8,apt:i,get label(){const w=hallWho(i);return w==='me'?'YOUR ROOM  1'+'ABCDEFGH'[i]:w?'VISIT '+w+"'S ROOM":'1'+'ABCDEFGH'[i]+'   LOCKED';},fn:()=>hallDoor(i)});
   S.solids.push({x:-60,y:GY,w:W+120,h:80},{x:-60,y:-600,w:66,h:900},{x:W-6,y:-600,w:60,h:900},{x:-60,y:60,w:W+120,h:80});
 }
 function wakeHome(){if(state==='ui')closeUI();trans=null;(visit=null,swapScene({to:'home',tx:41}));P.fold=0;const q=NET.code&&!NET.opt.apt&&NET.st?Math.max(0,NET.mem.indexOf(NET.st.userId)):0;if(q>0){P.wakeQ=q*140;P.hid=true;P.wake=0;P.bedWake=0;}else{P.wakeQ=0;P.wake=80;P.bedWake=60;}}
@@ -1768,11 +1769,87 @@ function drawTraffic(){
     ctx.fillStyle='#ffe9a8';ctx.fillRect(x+f*39-1,y+9,3,2);ctx.fillStyle='#d2483f';ctx.fillRect(x-f*40-1,y+9,2,2);}
 }
 const HANGS=[[875,170],[1530,78],[RALFD,150]];
-function hangNear(x){let b=null,bd=1e9;for(const h of HANGS){const d=Math.abs(x-h[0]);if(d<bd){bd=d;b=h;}}return bd<480?b:null;}
+function hangNear(x){let b=null,bd=1e9;for(const h of HANGS){const d=Math.abs(x-h[0]);if(d<bd){bd=d;b=h;}}return bd<300?b:null;}
+const hangFull=h=>ents.filter(o=>o.type==='ped'&&!o.dead&&o.scene==='street'&&(o.act==='smoke'||o.act==='sesh'||o.act==='blink'||o.act==='wait')&&Math.abs(o.x-h[0])<h[1]+40).length>=3;
 const HANGTALK=['NAH FR?','BRO SAID WHAT','LAST NIGHT WAS CRAZY','PASS IT','YOU SEE THAT?','LMAOOO','WHO GOT A LIGHTER?','SHE LEFT ME ON READ','MY BOSS IS A CLOWN','ONE MORE THEN I DIP','THIS ONE HITS','WHERE THE PARTY AT?','I SWEAR TO GOD','NO WAY BRO','HE OWES ME TEN BUCKS','IT IS WHAT IT IS','RENT IS CRAZY BRO','WE OUTSIDE','HOLD ON MY MOM CALLING','BRO IS NOT REAL'];
 function hangSpot(h){for(let n=0;n<12;n++){const x=h[0]+pick([-1,1])*rnd(22,h[1]);if(!ents.some(o=>(o.act==='smoke'||o.act==='sesh'||o.act==='wait')&&Math.abs(o.actX-x)<(h===HANGS[1]?16:34)||o.act==='blink'&&Math.abs(o.x-x)<24))return x;}return h[0]+pick([-1,1])*rnd(22,h[1]);}
-function clubCrowd(){const m=ents.filter(e=>e.clubG&&!e.dead&&ents.includes(e));if(m.length){if((m[0].clubT-=60)<=0||m.some(e=>e.act!=='blink'||e.panic>0||e.down>0)){for(const e of m){e.clubG=0;if(e.act==='blink'){e.act=null;e.grp=null;e.smoking=false;}}}return;}if(Math.random()>0.15||scene==='street'&&Math.abs(P.x-1600)<240||ents.some(o=>o.type==='ped'&&o.scene==='street'&&!o.dead&&Math.abs(o.x-1600)<45))return;const G={m:[],who:0,ph:0,t:0},si=CARTS[pick(Object.keys(CARTS))].si,n=2+(Math.random()*2|0);for(let k=0;k<n;k++){const x=1580+k*20,e=spawnPed(x);e.scene='street';e.dirF=k%2?-1:1;e.act='blink';e.bo=0;e.hx=x;e.grp=G;G.m.push(e);e.smokeI=si;e.smoking=false;e.lit=true;e.clubG=1;}G.m[0].clubT=rnd(2400,4800);}
+function clubCrowd(){const m=ents.filter(e=>e.clubG&&!e.dead&&ents.includes(e));if(!m.length&&(nightOn()||ents.filter(e=>e.type==='ped'&&!e.rob).length>=20))return;if(m.length){if((m[0].clubT-=60)<=0||m.some(e=>e.act!=='blink'||e.panic>0||e.down>0)){for(const e of m){e.clubG=0;if(e.act==='blink'){e.act=null;e.grp=null;e.smoking=false;e.route=e.x<SC.street.W/2?-80:SC.street.W+80;e.dwell=0;e.arrv=0;}}}return;}if(Math.random()>0.15||scene==='street'&&Math.abs(P.x-1600)<240||ents.some(o=>o.type==='ped'&&o.scene==='street'&&!o.dead&&Math.abs(o.x-1600)<45))return;const G={m:[],who:0,ph:0,t:0},si=CARTS[pick(Object.keys(CARTS))].si,n=2+(Math.random()*2|0);for(let k=0;k<n;k++){const x=1580+k*20,e=spawnPed(x);e.scene='street';e.dirF=k%2?-1:1;e.act='blink';e.bo=0;e.hx=x;e.grp=G;G.m.push(e);e.smokeI=si;e.smoking=false;e.lit=true;e.clubG=1;}G.m[0].clubT=rnd(2400,4800);}
 function smokeSpot(){for(let n=0;n<12;n++){const x=875+pick([-1,1])*rnd(26,170);if(!ents.some(o=>(o.act==='smoke'||o.act==='sesh'||o.act==='wait')&&Math.abs(o.actX-x)<34||o.act==='blink'&&Math.abs(o.x-x)<24))return x;}return 875+pick([-1,1])*rnd(26,170);}
+let doorFx=[];
+function doorOf(sc,key){const H=SC[sc]&&SC[sc].hots;if(!H)return null;
+  if(typeof key==='number')return H.find(h=>h.apt===key)||null;
+  if(sc==='street'&&key==='ralf')return H.find(h=>h.to==='store'&&Math.abs(h.ax-RALFD)<40)||null;
+  if(sc==='street'&&key==='store')return H.find(h=>h.to==='store'&&Math.abs(h.ax-875)<40)||null;
+  return H.find(h=>h.to===key)||null;}
+function doorOpen(sc,h){if(!h||!h.w)return;doorFx.push({sc,h,t:0});if(sc===scene&&state==='play'&&Math.abs(h.ax-P.x)<200){SV=clamp(1-Math.abs(h.ax-P.x)/200,0,1)*0.55;SFX.door();SV=1;}}
+function appear(e,sc,key){const h=doorOf(sc,key);if(h)e.x=h.ax;e.vx=0;e.y=GY;if(sc===scene&&h){e.hid=true;e.dOutU=tick+12;doorOpen(sc,h);}}
+function goDoor(e,x,key,next){e.act='door';e.dX=x;e.dKey=key;e.dNext=next;e.dT=0;e.dW=0;e.smoking=false;}
+function pickApt(){const f=HALLX.map((_,i)=>i).filter(i=>!hallWho(i));return f.length?pick(f):HALLX.length-1;}
+function insideSpot(sc){if(sc==='club'){const r=PIN[Math.random()<0.6?0:Math.random()<0.5?1:2];return Math.round(rnd(r[0],r[1]));}return Math.round(sc==='store'?rnd(55,195):sc==='laundry'?rnd(34,150):rnd(34,170));}
+const insideN=key=>{const sc=key==='ralf'?'store':key==='hall'?'apt':key;return ents.filter(o=>o.type==='ped'&&!o.dead&&(o.scene===sc||o.act==='door'&&o.dKey===key)).length;};
+function doorDone(e){const nx=e.dNext,key=e.dKey;e.hid=false;e.dT=0;e.act=null;e.vx=0;
+  if(nx==='out'){const from=e.scene,k=from==='hall'?'hall':from==='store'?(e.vBack===RALFD?'ralf':'store'):from;e.scene='street';if(!doorOf('street',k))e.x=e.vBack||875;appear(e,'street',k);e.route=null;e.dwell=0;e.arrv=0;e.breakUntil=tick+2400;e.maxS=(e.wS||0.5)*legF(e);return;}
+  if(nx==='hall'){e.scene='hall';if(e.aptI==null||hallWho(e.aptI))e.aptI=pickApt();appear(e,'hall','street');goDoor(e,HALLX[e.aptI]+8,e.aptI,'apt');return;}
+  if(nx==='apt'){e.scene='apt';e.act='home';e.vEnd=tick+Math.round(rnd(1500,4200));return;}
+  if(nx==='work'){const sh=e.dShift;e.backX=e.x;e.workAt=e.scene=sh;e.workUntil=tick+1000;e.workX={laundry:124,diner:105,store:88}[sh];e.vy=0;e.onGround=true;e.route=null;e.vBack=875;appear(e,sh,'street');return;}
+  const sc=key==='ralf'?'store':key;e.vBack=key==='ralf'?RALFD:key==='store'?875:(doorOf('street',key)||{ax:e.x}).ax;e.scene=sc;appear(e,sc,'street');e.act='shop';e.vX=insideSpot(sc);e.vEnd=tick+Math.round(rnd(900,2400));}
+function pedFlow(){
+  for(const e of ents){if(e.type!=='ped'||e.dead||e.gone)continue;const sim=e.scene===scene||mpOn()&&e.scene==='street',busy=e.down>0||e.panic>0||e.fight||tkE===e;
+    if(e.hid&&!(e.dOutU>tick)&&!(e.dT>0)&&!(e.pDT>0))e.hid=false;
+    if(e.act==='door'){if(!sim)doorDone(e);continue;}
+    if(busy)continue;
+    if(e.act==='shop'&&tick>=(e.vEnd||0)){goDoor(e,17,'street','out');continue;}
+    if(e.act==='home'&&e.scene==='apt'){if(tick>=(e.vEnd||0)&&!(e.vNight&&nightOn())){e.vNight=0;e.scene='hall';appear(e,'hall',e.aptI);goDoor(e,15,'street','out');}continue;}
+    if(!e.act&&!e.workAt&&!(e.party>0)&&e.scene!=='street'&&e.scene!=='apt'&&SC[e.scene]&&!custody[e.scene])goDoor(e,e.scene==='hall'?15:17,'street','out');}
+}
+const nightOn=()=>clockT%CYC>=DAYT,partyE=e=>!!e&&e.party>0&&nightOn();
+const PARTYOUT=['LINE IS CRAZY TONIGHT','WHO GOT ME ON A DRINK?','I SPENT MY RENT IN THERE','RUBY TOOK ALL MY MONEY','ONE MORE ROUND','I GOT WORK AT 7','WE GOING BACK IN?','I AM SO BROKE BRO','COVER WAS $20??','SPOT ME TEN BUCKS','BEST NIGHT EVER','WHERE THE AFTERS AT?','MY CARD GOT DECLINED','NOVA WAVED AT ME','WHO GOT SOMETHING?','I NEED A SMOKE'],
+ PARTYIN=['ONE MORE ROUND','MY TAB IS CRAZY','ONYX!!','LETS GOOO','I AM OUT OF ONES','PUT IT ON MY TAB','THIS MY SONG','RUBY! OVER HERE!','I AM SO BROKE','WHO GOT SOMETHING?'];
+const PIN=[[32,92],[128,146],[171,190]];
+function partySpot(e,ins){const sc=ins?'club':'street',gap=ins?8:14,free=x=>!ents.some(o=>o!==e&&o.type==='ped'&&!o.dead&&o.scene===sc&&Math.abs((o.act==='party'&&o.pX!=null?o.pX:o.x)-x)<gap);let x=0;
+  for(let n=0;n<40;n++){if(ins){const r=PIN[Math.random()<0.6?0:Math.random()<0.5?1:2];x=rnd(r[0],r[1]);}else x=1530+pick([-1,1])*rnd(15,120);x=Math.round(x);if(free(x))return x;}return x;}
+function partySet(e){const ins=e.scene==='club';e.party=ins?2:1;if(e.pX==null||e.pSc!==e.scene){e.pSc=e.scene;e.pX=partySpot(e,ins);e.arr=0;}}
+function partyHop(e){const ins=e.scene==='club';e.pGo=0;e.vx=0;e.y=GY;e.smoking=false;
+  if(ins){e.scene='street';e.x=1530+rnd(-4,4);}else{e.scene='club';e.x=17;}
+  e.pDT=0;e.hid=false;appear(e,e.scene,ins?'club':'street');e.pX=null;if(!nightOn()){e.party=0;e.act=null;e.route=null;e.maxS=(e.wS||0.5)*legF(e);return;}partySet(e);}
+function partyThink(e,i){
+  if(!(e.party>0)||e.scene!=='street'&&e.scene!=='club'){e.act=null;e.smoking=false;e.route=null;e.pGo=0;e.maxS=(e.wS||0.5)*legF(e);return;}
+  partySet(e);const ins=e.scene==='club',tx=e.pGo?(ins?17:1530):e.pX,dx=tx-e.x;
+  if(Math.abs(dx)>(e.arr&&!e.pGo?9:3)){e.arr=0;e.smoking=false;e.maxS=(ins?0.5:0.85)*legF(e);if(dx>0)i.r=1;else i.l=1;e.dirF=Math.sign(dx);i.ax=e.x+e.dirF*40;i.ay=e.y-17;return;}
+  if(e.pGo){if(!e.pDT)doorOpen(e.scene,doorOf(e.scene,ins?'street':'club'));e.pDT=(e.pDT||0)+1;i.ax=e.x+e.dirF*40;i.ay=e.y-17;if(e.pDT===12)e.hid=true;if(e.pDT>=20){e.pDT=0;e.hid=false;partyHop(e);}return;}
+  e.arr=1;e.maxS=(e.wS||0.5)*legF(e);if(e.bo==null)e.bo=Math.random()*500|0;
+  if(!(e.pTurn>tick)){e.pTurn=tick+Math.round(rnd(180,560));
+    if(ins){const t=e.pX<95?59:[116,159,202].reduce((a,b)=>Math.abs(b-e.x)<Math.abs(a-e.x)?b:a);e.dirF=(Math.sign(t-e.x)||1)*(Math.random()<0.8?1:-1);}
+    else{let o=null,bd=34;for(const q of ents)if(q!==e&&q.act==='party'&&q.scene===e.scene&&!q.dead){const d=Math.abs(q.x-e.x);if(d<bd){bd=d;o=q;}}e.dirF=o&&Math.random()<0.75?Math.sign(o.x-e.x)||1:Math.random()<0.7?Math.sign(1530-e.x)||1:-(Math.sign(1530-e.x)||1);}}
+  i.ax=e.x+e.dirF*40;i.ay=e.y-17;
+  if(!(e.sayT>0)&&inScene(e)&&Math.abs(e.x-P.x)<170&&Math.random()<0.0018){e.sayS=pick(ins?PARTYIN:PARTYOUT);e.sayT=110;}
+  if(!ins&&e.pSm){e.smoking=true;e.lit=true;i.shoot=(tick+e.bo)%540<85;}else e.smoking=false;
+  if(ins&&e.pDn&&(tick+e.bo)%30===0){e.landT=e.landMax=9;e.landAmt=1.3;}
+  if(Math.random()<0.0015){const nx=Math.round(e.pX+pick([-1,1])*rnd(10,24)),ok=ins?PIN.some(r=>nx>=r[0]&&nx<=r[1]):Math.abs(nx-1530)>=15&&Math.abs(nx-1530)<=122;
+    if(ok&&!ents.some(o=>o!==e&&o.type==='ped'&&!o.dead&&o.scene===e.scene&&Math.abs((o.act==='party'&&o.pX!=null?o.pX:o.x)-nx)<(ins?8:14))){e.pX=nx;e.arr=0;}}
+}
+function nightCrowd(){
+  const night=nightOn(),N=Math.floor(clockT/CYC),sim=e=>e.scene===scene||mpOn()&&e.scene==='street';
+  const all=ents.filter(e=>e.type==='ped'&&!e.dead&&!e.gone);
+  if(night)for(const e of all)if(e.pn!==N&&e.scene==='street'&&!e.workAt&&(!e.act||e.act==='smoke')&&!(e.down>0)&&!(e.panic>0)&&!e.fight){e.pn=N;e.party=0;e.pGo=0;e.pX=null;
+    if(!e.hobo&&!e.rob&&!e.coat&&!e.rare&&!e.clubG&&!e.legs&&!e.armHit&&Math.random()<0.9){e.party=1;e.pSm=Math.random()<0.4?1:0;e.pDn=Math.random()<0.65?1:0;e.bo=Math.random()*500|0;e.act=null;e.smoking=false;
+      if(e.pSm){e.smokeI=Math.random()<0.5?0:CARTS[pick(Object.keys(CARTS))].si;e.burn=rnd(0.15,0.5);}}}
+  const pp=all.filter(e=>e.party>0&&(e.scene==='street'||e.scene==='club'));
+  for(const e of pp){
+    if(!e.act&&!(e.down>0)&&!(e.panic>0)&&!e.fight)e.act='party';
+    if(e.act!=='party')continue;
+    if(!night&&e.scene==='street'){e.party=0;e.pGo=0;e.act=null;e.route=null;e.smoking=false;e.maxS=(e.wS||0.5)*legF(e);continue;}
+    partySet(e);
+    if(!sim(e)){if(e.pGo)partyHop(e);else if(!mpOn())e.x=e.pX;}
+    else if(!mpOn()&&scene!=='street'&&scene!=='club'&&!e.pGo)e.x=e.pX;}
+  const ok=pp.filter(e=>e.act==='party'&&e.party>0&&!e.pGo),inN=ok.filter(e=>e.scene==='club'),outN=ok.filter(e=>e.scene==='street'&&(e.arr||!sim(e)));
+  if(!night){if(inN.length&&Math.random()<0.5)pick(inN).pGo=1;return;}
+  const want=Math.round(ok.length*0.45);let go=null;
+  if(inN.length<want-1&&outN.length)go=pick(outN);
+  else if(inN.length>want+1)go=pick(inN);
+  else if(Math.random()<0.12)go=pick(Math.random()<0.5&&inN.length?inN:outN.length?outN:inN);
+  if(go)go.pGo=1;
+}
 function spawnPed(x){const e=newEnt('ped',randomLook());e.x=x;e.y=GY;e.wS=e.maxS=rnd(0.38,0.62);e.fighter=e.look&&e.look.g===0&&Math.random()<0.5;e.dirF=pick([-1,1]);ents.push(e);return e;}
 function ubStart(e,id){if(!FULLK[id])return;e.ub=id;e.ubT=0;e.ubL=rnd(70,130);e.act='unbox';e.smoking=false;}
 function stageMenu(){ents=[P];P.hid=true;menuT=0;menuK=0;scene='street';P.scene='street';clockT=DAYT*0.2;
@@ -2059,6 +2136,7 @@ function unstack(e){const i=e.inp;if(!i||i.l||i.r||e.down>0||e.fight||e.rob||e.c
   if(!push)return;const W_=e.scene===scene?cur().W:SC.street.W;if(push>0&&e.x<W_-14)i.r=1;else if(push<0&&e.x>14)i.l=1;else if(e.x<=14)i.r=1;else i.l=1;}
 function pedThink(e){
   const i=e.inp,W_=cur().W;i.l=i.r=0;i.shoot=false;i.jumpH=false;i.down=false;e.surrender=false;
+  if(e.dOutU){if(tick<e.dOutU&&!(e.panic>0)&&!(e.down>0)){i.ax=e.x+e.dirF*40;i.ay=e.y-17;return;}e.dOutU=0;e.hid=false;}
   {const lt=e.down>0||e.legs>=2||(e.hobo&&e.hoboLie&&e.act==='hobo'&&!(e.panic>0)&&!(e.fent>0)&&!e.fentIn)?1:0,lv=e.lie||0;e.lie=lv+(lt-lv)*(lt?0.25:0.045);if(e.lie<0.02)e.lie=0;}
   if(e.rob&&!(e.down>0)){robThink(e);return;}
   if(e.coat&&!(e.down>0)&&!(e.panic>0)){coatThink(e);return;}
@@ -2125,7 +2203,7 @@ function pedThink(e){
       return;}}
   if(tkE===e&&e.panic<=0){e.dirF=Math.sign(P.x-e.x)||1;i.ax=P.x;i.ay=e.y-17;return;}
   if(e.panic>0){
-    e.panic--;if(e.act==='smoke'||e.act==='store')e.act=null;e.smoking=false;
+    e.panic--;if(e.act==='smoke'||e.act==='store'||e.act==='door')e.act=null;e.dT=0;e.pDT=0;e.hid=false;e.smoking=false;
     if(e.freeze){e.surrender=true;i.ax=P.x;i.ay=e.y-17;}
     else{if(e.fleeDir>0)i.r=1;else i.l=1;e.dirF=e.fleeDir;i.ax=e.x+e.fleeDir*40;i.ay=e.y-17;if(e.x<16||e.x>W_-16)e.gone=true;}
     if(e.panic===0){e.maxS=(e.wS||0.5)*legF(e);e.freeze=false;}
@@ -2134,9 +2212,14 @@ function pedThink(e){
   if(e.hobo&&e.act==='hobo'){if(Math.abs(e.x-e.homeX)>4){if(e.x<e.homeX)i.r=1;else i.l=1;}else{e.dirF=Math.sign(P.x-e.x)||1;if(!e.hoboLie&&!(e.sayT>0)&&Math.abs(P.x-e.x)<70&&scene==='street'&&Math.random()<0.004){e.sayS=pick(['SPARE SOME CHANGE?','ANYTHING HELPS...','GOT A DOLLAR?','GOD BLESS.']);e.sayT=110;}}
     i.ax=e.x+e.dirF*40;i.ay=e.y-17;return;}
   if(e.hobo&&!e.act)e.act='hobo';
+  if(e.act==='door'){const dx=e.dX-e.x;if(!e.dT&&Math.abs(dx)>2&&++e.dW<1500){if(dx>0)i.r=1;else i.l=1;e.dirF=Math.sign(dx);i.ax=e.x+e.dirF*40;i.ay=e.y-17;return;}
+    if(!e.dT)doorOpen(e.scene,doorOf(e.scene,e.dKey));e.dT++;i.ax=e.x+e.dirF*40;i.ay=e.y-17;if(e.dT===12)e.hid=true;if(e.dT>=20)doorDone(e);return;}
+  if(e.act==='shop'){const dx=(e.vX==null?e.x:e.vX)-e.x;if(Math.abs(dx)>4){if(dx>0)i.r=1;else i.l=1;e.dirF=Math.sign(dx);}else if(Math.random()<0.004)e.vX=insideSpot(e.scene);else if(Math.random()<0.008)e.dirF=-e.dirF;i.ax=e.x+e.dirF*40;i.ay=e.y-17;return;}
+  if(e.party>0&&!e.act&&(e.scene==='street'||e.scene==='club'))e.act='party';
+  if(e.act==='party'){partyThink(e,i);if(e.act==='party')return;}
   if(Bsocial(e,i))return;
-  if(!e.act&&e.scene==='street'&&!e.armHit&&!e.legs&&(e.actT=(e.actT||rnd(200,900))-1)<=1){e.actT=rnd(700,1700);const r=Math.random();
-    const hg=hangNear(e.x),solo=(r>0.94||!hg&&r<0.12)&&!ents.some(o=>(o.act==='smoke'||o.act==='sesh')&&Math.abs(o.actX-e.x)<50);if(solo){e.act='smoke';e.actX=clamp(e.x+pick([-1,1])*rnd(6,40),40,SC.street.W-40);e.smoking=false;e.smK=Math.random()<0.45?1:0;}else if(hg){if(hg===HANGS[0]&&r<0.18&&!ents.some(o=>o.type==='ped'&&(o.scene==='store'||o.act==='store')))e.act='store';else if(r<0.72){e.act='smoke';e.actX=hangSpot(hg);e.smoking=false;e.smK=Math.random()<0.45?1:0;}
+  if(!e.act&&e.scene==='street'&&!e.armHit&&!e.legs&&(e.actT=(e.actT||rnd(200,900))-1)<=1){e.actT=rnd(1000,2400);e.route=null;const r=Math.random();
+    let hg=hangNear(e.x),full=0;if(hg&&(hangFull(hg)||hg===HANGS[1]&&nightOn())){hg=null;full=1;}const solo=!(full&&r<0.97)&&(r>0.94||!hg&&r<0.12)&&!ents.some(o=>(o.act==='smoke'||o.act==='sesh')&&Math.abs(o.actX-e.x)<50);if(solo){e.act='smoke';e.actX=clamp(e.x+pick([-1,1])*rnd(6,40),40,SC.street.W-40);e.smoking=false;e.smK=Math.random()<0.45?1:0;}else if(hg){if(hg===HANGS[0]&&r<0.18&&!ents.some(o=>o.type==='ped'&&(o.scene==='store'||o.act==='door'&&o.dKey==='store')))goDoor(e,(doorOf('street','store')||{ax:875}).ax,'store','visit');else if(r<0.72){e.act='smoke';e.actX=hangSpot(hg);e.smoking=false;e.smK=Math.random()<0.45?1:0;}
       else if(r<0.9&&ents.filter(o=>o.act==='sesh'&&Math.abs(o.actX-hg[0])<hg[1]+30).length<(hg===HANGS[1]?4:2)){const o=ents.find(o=>o!==e&&o.type==='ped'&&!o.act&&o.scene==='street'&&!o.dead&&!(o.panic>0)&&!(o.down>0)&&!o.armHit&&!o.legs&&!o.contact&&Math.abs(o.x-e.x)<700);
         if(o){const x0=hangSpot(hg);for(const[q,m,dx]of[[e,o,-7],[o,e,7]]){q.act='sesh';q.mate=m;q.actX=x0+dx;q.turn=q===e;q.seT=0;q.seN=0;q.seL=rnd(60,130);q.seMax=Math.round(rnd(6,10));q.smoking=false;}}}}}
   if((e.act==='smoke'||e.act==='sesh')&&!(e.sayT>0)&&inScene(e)&&Math.abs(e.x-P.x)<170&&Math.random()<0.0016){e.sayS=pick(HANGTALK);e.sayT=110;}
@@ -2169,7 +2252,7 @@ function pedThink(e){
     i.ax=e.x+e.dirF*40;i.ay=e.y-17;
     return;
   }
-  if(--e.walkT<=0){e.walkT=rnd(60,260);e.dir=pick([-1,0,1,1,-1]);if(!e.hobo){const jog=e.dir&&Math.random()<0.14;e.maxS=(jog?rnd(1.3,1.9):(e.wS||0.5))*legF(e);if(jog)e.walkT=rnd(140,360);}}
+  if(--e.walkT<=0){e.walkT=rnd(60,260);e.dir=e.arrv&&e.scene==='street'?pick([0,0,0,-1,1]):pick([-1,0,1,1,-1]);if(!e.hobo){const jog=e.dir&&Math.random()<0.14;e.maxS=(jog?rnd(1.3,1.9):(e.wS||0.5))*legF(e);if(jog)e.walkT=rnd(140,360);}}
   if(e.x<90)e.dir=1;if(e.x>W_-90)e.dir=-1;
   if(e.dir>0)i.r=1;else if(e.dir<0)i.l=1;if(e.dir)e.dirF=e.dir;
   i.ax=e.x+e.dirF*40;i.ay=e.y-17;
@@ -2332,20 +2415,21 @@ function step(){
   if(trans){i.l=i.r=0;i.shoot=false;i.jumpP=false;const T=trans;T.t++;P.vx=0;
     if(T.t<30&&T.d.ax!=null){const dx=T.d.ax-P.x;P.x+=clamp(dx,-1.2,1.2);if(Math.abs(dx)>1){P.facing=Math.sign(dx);i.ax=P.x+P.facing*40;i.ay=P.y-17;}}
     if(T.t===22)P.hid=true;
-    if(T.t===36){T.from=scene;swapScene(T.d);T.h2=cur().hots.find(h=>h.to===T.from)||null;SFX.door();}
+    if(T.t===36){T.from=scene;swapScene(T.d);T.h2=cur().hots.find(h=>h.to===T.from)||cur().hots.find(h=>h.apt!=null&&Math.abs(h.ax-P.x)<2)||null;SFX.door();}
     if(T.t===48)P.hid=false;
     if(T.t>=66){P.hid=false;trans=null;}}
   patrolStep();
   for(const e of ents){if(!inScene(e)||e.dead)continue;if(e.type==='ped'){if(!simMe(e))continue;pedThink(e);unstack(e);if(armed()&&!(e.down>0)&&!e.rob){const dx=P.x-e.x,i=e.inp;if(Math.abs(dx)<150&&(i.r-i.l)===Math.sign(dx)){i.l=i.r=0;if(e.dir===Math.sign(dx)){e.dir=-e.dir;e.dirF=e.dir;}}}}else if(e.type==='cashier')cashThink(e);}
   for(const e of ents)if(e.type==='net')netSmoke(e);
   for(const e of ents.slice()){if(e.type==='net'||e.type==='ped'&&!simMe(e))continue;if(inScene(e)||e===P)updateEnt(e);else if(e.dead&&e.respawn>0&&--e.respawn<=0)revive(e);}
+  if(doorFx.length){for(const d of doorFx)d.t++;doorFx=doorFx.filter(d=>d.t<36);}
   netStreetSim();trendStep();robStep();coatStep();starStep();updateBullets();updateParts();updateRags();stepLife();stepPhone();Bmove();haze.store=Math.max(0,haze.store-0.00005);haze.home=Math.max(0,haze.home-0.00004);haze.bath=Math.max(0,haze.bath-0.00004);for(const k in haze)if(k.includes('#'))haze[k]=Math.max(0,haze[k]-0.00004);
   for(const e of ents)if(e.away>0&&e.scene==='store'&&scene!=='store'&&--e.away<=0){if(e.dead)continue;e.scene='street';e.x=875;e.y=GY;e.act=null;e.dirF=pick([-1,1]);}
   if(armed()&&tick%10===0)for(const e of ents)if(e.type==='ped'&&inScene(e)&&e.panic<=0&&Math.abs(e.x-P.x)<210&&Math.abs(e.y-P.y)<70)startle(e);
   if(tick%60===0){
     ents=ents.filter(e=>!e.gone);
-    if(!mpJoin())clubCrowd();
-    if(!mpJoin()&&ents.filter(e=>e.type==='ped'&&!e.rob).length<18)spawnPed((P.scene==='street'&&P.x<SC.street.W/2)?SC.street.W-30:30);
+    if(!mpJoin())clubCrowd();if(!mpJoin())nightCrowd();if(!mpJoin())pedFlow();
+    if(!mpJoin()&&ents.filter(e=>e.type==='ped'&&!e.rob).length<(nightOn()?24:22))spawnPed((P.scene==='street'&&P.x<SC.street.W/2)?SC.street.W-30:30);
     if(tick%3600===0&&Math.random()<0.25)rareTry();
   }
   // needs
@@ -2361,7 +2445,7 @@ function step(){
   // rain splashes
   if(S.out&&rainAmt>0.2)for(let k=0;k<2;k++)part({x:cam.x+rnd(0,VW/z),y:GY,vx:rnd(-0.4,0.4),vy:-rnd(0.4,1),g:0.1,drag:1,life:7,size:1,color:'#cfe2ff'});
   const mx=i.ax,my=i.ay;updateTarget();
-  hovP=null;for(const e of ents)if((e.type==='ped'||e.type==='inmate')&&!e.dead&&inScene(e)&&!ragOn(e)&&(!(e.panic>0)||e.gp>0)&&!(e.fent>0)&&Math.abs(mx-e.x)<(e.lie>0.5?16:7)&&my>e.y-30&&my<e.y+1&&Math.abs(e.x-P.x)<(e.gp>0?112:46))hovP=e;
+  hovP=null;for(const e of ents)if((e.type==='ped'||e.type==='inmate')&&!e.dead&&!e.hid&&inScene(e)&&!ragOn(e)&&(!(e.panic>0)||e.gp>0)&&!(e.fent>0)&&Math.abs(mx-e.x)<(e.lie>0.5?16:7)&&my>e.y-30&&my<e.y+1&&Math.abs(e.x-P.x)<(e.gp>0?112:46))hovP=e;
   hiE=null;for(const e of ents)if(e!==P&&e.act==='wait'&&e.contact&&contacts.includes(e.contact)&&!e.dead&&inScene(e)&&!ragOn(e)&&Math.abs(mx-e.x)<7&&my>e.y-30&&my<e.y+1)hiE=e;
   if(hoverHot?.actor||hovDrop)hiE=hoverHot?.actor==='cashier'?cashier:null;
   if(tkE&&(tkE.dead||tkE.gone||!inScene(tkE)||(tkE.panic>0&&!(tkE.gp>0))||tkE.down>0||P.dead||Math.abs(tkE.x-P.x)>(tkE.gp>0?116:46)))endTalk();
@@ -2703,6 +2787,7 @@ function render(){
   if(trans){const T=trans,t=T.t,h=t<36?T.d:T.h2,o=t<36?(t<12?t/12:t<24?1:Math.max(0,1-(t-24)/10)):(t<46?(t-36)/10:t<54?1:Math.max(0,1-(t-54)/12));
     if(h&&h.w&&o>0){const w=Math.max(1,Math.round((h.w-2)*o));ctx.fillStyle='#07050c';ctx.fillRect(h.x+1,h.y+1,w,h.h-1);ctx.fillStyle='#1a1420';ctx.fillRect(h.x+1,h.y+h.h-4,w,3);if(o<1){ctx.fillStyle='#3d2f21';ctx.fillRect(h.x+1+w,h.y+1,1,h.h-1);}}}
   if(scene==='store'){ctx.fillStyle=rgb(sk.bot);ctx.fillRect(9,199,7,30);ctx.fillRect(17,199,7,30);ctx.fillStyle='#8a8680';ctx.fillRect(9,225,15,4);}
+  for(const d of doorFx)if(d.sc===scene){const h=d.h,t=d.t,o=t<10?t/10:t<26?1:Math.max(0,1-(t-26)/10);if(o>0){const w=Math.max(1,Math.round((h.w-2)*o));ctx.fillStyle='#07050c';ctx.fillRect(h.x+1,h.y+1,w,h.h-1);ctx.fillStyle='#1a1420';ctx.fillRect(h.x+1,h.y+h.h-4,w,3);if(o<1){ctx.fillStyle='#3d2f21';ctx.fillRect(h.x+1+w,h.y+1,1,h.h-1);}}}
   if(scene==='home'){
     ctx.translate(0,9);
     ctx.fillStyle=rgb([0,1,2].map(k=>sk.top[k]+(sk.bot[k]-sk.top[k])*0.6));ctx.fillRect(35,185,14,18);
@@ -2943,7 +3028,7 @@ const NICS={beeb:1,cig:1},canSell=id=>!!(DRUG[id]||NICS[id]);
 for(const id of mixedBars){SELL[id]=SELL.xan;WANT[id]=WANT.xan;DRUG[id]=1;}
 for(const L in LACEB){WANT[L]=WANT[LACEB[L]];DRUG[L]=1;SELL[L]=SELL[LACEB[L]];}
 for(const id of leanIds){SELL[id]=[160*(ITEMS[id].lines||0.5),0.5];WANT[id]=0.3;DRUG[id]=1;}
-const dealCh=()=>tk.ask<=tk.npc?1:tkE&&tkE.hobo?0.02:clamp(1-(tk.ask/tk.npc-1)*1.8,0.03,0.95);
+const dealCh=()=>tk.ask<=tk.npc?1:tkE&&tkE.hobo?0.02:clamp(1-(tk.ask/tk.npc-1)*1.8,0.03,0.95)*(partyE(tkE)?0.4:1);
 function paintTalk(){
   const e=tkE,B=$('tkOpts');B.textContent='';if(!e)return;
   const add=(t,fn)=>{const b=el('button','tb',t);b.onclick=()=>{b.blur();fn();if(tkE)paintTalk();};B.appendChild(b);};
@@ -2984,14 +3069,14 @@ function paintTalk(){
     add('NOT YET',()=>endTalk());return;
   }
   if(tkS==='hi'){
-    add1('YOU NEED SOME STUFF?',()=>{me('YOU NEED SOME STUFF?');if(e.want===undefined)e.want=Math.random()<0.55;
+    add1('YOU NEED SOME STUFF?',()=>{me('YOU NEED SOME STUFF?');if(partyE(e)&&e.wantN!==e.pn){e.wantN=e.pn;e.want=Math.random()<0.93;e.no={};}else if(e.want===undefined)e.want=Math.random()<0.55;
       if(c&&c.brokeT>0){npcSay(pick(["I'M BROKE RN. YOU TOOK ALL MY MONEY.",'NO MONEY TILL FRIDAY.','I SPENT IT ALL ON YOU LAST TIME.']));SFX.deny();}else if(e.want&&(e.bought||0)<3+Math.floor(reputation(c)/25)){npcSay(pick(['YEAH. WHAT YOU GOT?','DEPENDS. WHAT IS IT?','MAYBE. SHOW ME.']));tkS='what';}else npcSay(pick(['NAH, I AM GOOD.','NO. LEAVE ME ALONE.',"I DON'T DO THAT.",'NOT TODAY.']));SFX.click();});
     add1('CHAT',()=>{me(pick(['NICE DAY, HUH?',"HOW'S IT GOING?","WHAT'S GOOD?"]));npcSay(Math.random()<.55?['I GOT THE EARLY SHIFT.','I WORK AT THE '+Bprofile(e).job+'.','MY FRIEND IS ALWAYS LATE.','RAIN MAKES THE BUS LATE.'][Bprofile(e).style]:pick(CHAT));SFX.click();});bye();if(!left)endSoon();
   }else if(tkS==='what'){
     {const id=P.held,q=heldQ(),hk=heldKey();
     if(!(id&&SELL[id]&&canSell(id)&&q>0))add('TAKE IT IN YOUR HAND FIRST',()=>{SFX.deny();say('HOLD WHAT YOU WANT TO SELL. SPLIT A STACK WITH RIGHT CLICK');});
     else add('OFFER '+(q>1?q+'x ':'')+myN(id),()=>{me(q>1?'I GOT '+q+' '+ITEMS[id].n+'.':'I GOT A '+ITEMS[id].n+'.');
-      if(e.no[id]||Math.random()>Math.min(0.95,WANT[id]+(trendM(id)>1?0.15:0))){e.no[id]=true;npcSay(DRUG[id]?pick(['NAH, NOT THAT.','NOT TODAY.']):pick(["I DON'T WANT THAT.",'GOT ANYTHING STRONGER?','THAT IS IT? NAH.']));SFX.deny();}
+      if(e.no[id]||Math.random()>Math.min(0.95,WANT[id]+(trendM(id)>1?0.15:0)+(partyE(e)?0.35:0))){e.no[id]=true;npcSay(DRUG[id]?pick(['NAH, NOT THAT.','NOT TODAY.']):pick(["I DON'T WANT THAT.",'GOT ANYTHING STRONGER?','THAT IS IT? NAH.']));SFX.deny();}
       else if(q>maxQ(e,id)){const w=maxQ(e,id);npcSay(pick([q+"?? I DON'T NEED THAT MANY.",'WHAT AM I GONNA DO WITH '+q+'? I WANT LIKE '+w+'.',"THAT'S TOO MUCH. I ONLY NEED "+w+'.']));SFX.deny();}
       else offerQ(e,c,id,q,hk);});}
     add('NEVERMIND',()=>{tkS='hi';delete e.said['YOU NEED SOME STUFF?'];});
@@ -3031,9 +3116,9 @@ function poorItem(id){const d=ITEMS[id];return !!(d.f||d.braz||d.mixed||id==='bu
 const haveAll=id=>(inv[id]||0)+(stash[id]||0)+(sinkS.s[id]||0);
 const BULKQ=id=>!!ITEMS[id]&&(ITEMS[id].t==='pill'||!!FULLK[id]);
 function maxQ(e,id){e.mq=e.mq||{};if(!e.mq[id])e.mq[id]=BULKQ(id)?1+(Math.random()*10|0):1+(Math.random()*3|0);return e.mq[id];}
-function offerQ(e,c,id,q,hk){const n2=Math.max(1,Math.min(q,maxQ(e,id),inv[id]||0)),u=dealUnit(c,id,e.hobo),n=n2*u;
+function offerQ(e,c,id,q,hk){const pb=partyE(e),n2=Math.max(1,Math.min(q,pb?Math.min(2,maxQ(e,id)):maxQ(e,id),inv[id]||0)),u0=dealUnit(c,id,e.hobo),u=pb?Math.max(1,Math.round(u0*0.6)):u0,n=n2*u;
   if(u>35&&Math.random()<(HARD(id)?0.35:clamp((u-35)/110,0,0.8))){e.no[id]=true;tkS='what';npcSay(pick(["NAHH IT'S TOO EXPENSIVE. U GOT ANYTHING CHEAPER?","THAT'S TOO MUCH FOR ME. GOT SOMETHING CHEAPER?","NAH I CAN'T AFFORD THAT. ANYTHING CHEAPER?"]));SFX.deny();return;}
-  tk={id,q:n2,npc:n,ask:n,fails:0,k:hk};npcSay((n2<q?'I ONLY NEED '+n2+'. ':'')+"I'LL GIVE YOU $"+n+(n2>1?' FOR '+n2:'')+'.');tkS='price';SFX.click();}
+  tk={id,q:n2,npc:n,ask:n,fails:0,k:hk};npcSay((n2<q?'I ONLY NEED '+n2+'. ':'')+(pb?pick(["I'M KINDA BROKE. ",'I SPENT IT ALL INSIDE. ','MONEY IS TIGHT TONIGHT. ']):'')+"I'LL GIVE YOU $"+n+(n2>1?' FOR '+n2:'')+'.');tkS='price';SFX.click();}
 function money(c){if(!c.mon)c.mon=1+(Math.random()*3|0);return c.mon;}
 function addictUp(c,id){const d=ITEMS[id];if(!d)return;const br=d.braz||id==='braz'||(d.fl||'').includes('b');c.add=Math.min(100,(c.add||0)+(br?24:d.t==='pill'?7:d.t==='lean'?9:id==='coke'?6:FULLK[id]?4:2));}
 function buyerQty(c,id,all){
@@ -5722,6 +5807,8 @@ function Bgreet(e){let p=Bprofile(e);p.talks++;if(p.scared){p.scared=false;retur
  if(p.talks>1)return ['STILL HERE?','YEAH?','WE JUST TALKED LOL','BACK SO SOON?'][p.style];
  return ['YO!','SUP.','WHATS GOOD BRO','HEY THERE.'][p.style]}
 function Bsay(e,s,n=100){if(!(e.sayT>0)&&e!==tkE){e.sayS=s;e.sayT=n}}
+const BLD=[[426,'hall',.75,9],[875,'store',.55,3],[2020,'ralf',.5,2],[223,'laundry',.5,2],[1282,'diner',.6,3],[1530,'club',.4,3]];
+const BSPOTS=[150,223,310,426,510,600,720,875,1010,1160,1282,1400,1530,1700,1850,2020,2130];
 function Bsocial(e,i){
  if(e.workAt===scene&&e.workUntil>tick&&!e.act){
   const dx=e.workX-e.x;e.dirF=Math.abs(dx)<4?(P.x>e.x?1:-1):Math.sign(dx);
@@ -5746,21 +5833,34 @@ function Bsocial(e,i){
   if(rainAmt>.42&&!e.rained){e.rained=1;Bsay(e,['MY SHOES!','RAIN. GREAT.','NO WAY BRO','I JUST DID MY HAIR'][p.style])}
   if(rainAmt<.1)e.rained=0;
  }
- if(tick%300===p.i*12||e.route==null){
+ const W=SC.street.W;
+ if(e.route==null||e.dwell>0&&--e.dwell<=0){
   const hr=parseInt(clockText()),late=hr>=22||hr<6,shift=hr>=7+p.i%3&&hr<15+p.i%3;
-  const job=[223,1282,875,426+((tick/1500|0)%3)*420][p.style];
-  e.shift=late?'upstairs':shift?['laundry','diner','store',null][p.style]:null;
-  e.route=late?p.home:rainAmt>.4?(e.x<620?200:920):shift?job:[310,876,1250,223,1530,600][(p.i>>1)%6];
-  e.route+=p.i%2?8:-8;
+  const job=[223,1282,875,426+((tick/1500|0)%3)*420][p.style];let r=null;
+  const busy=(x,m)=>ents.filter(o=>o!==e&&o.type==='ped'&&o.scene==='street'&&!o.dead&&Math.abs((o.route!=null&&!o.act?o.route:o.x)-x)<45).length>=m;
+  e.shift=null;e.dwell=0;e.arrv=0;
+  e.goHome=0;if(late){e.goHome=1;r=426+rnd(-12,12)}
+  else if(rainAmt>.4&&Math.random()<.45){const sh=[200,920,1282,1530,2020].sort((a,b)=>Math.abs(a-e.x)-Math.abs(b-e.x));for(const x of sh.slice(0,3)){const q=x+rnd(-36,36);if(!busy(q,3)){r=q;break}}}
+  else if(shift&&Math.random()<.3&&!busy(job,3)){e.shift=['laundry','diner','store',null][p.style];r=job+(p.i%2?8:-8)}
+  if(r==null){
+   if(!e.contact&&!e.rare&&Math.random()<(rainAmt>.4?.45:.2))r=e.x<W/2?W+80:-80;
+   else for(let n=0;n<12;n++){r=pick(BSPOTS)+rnd(-40,40);if(Math.abs(r-e.x)>170&&!busy(r,2))break}
+  }
+  e.route=Math.round(r)
  }
  if(e.shift&&Math.abs(e.route-e.x)<13&&tick>(e.breakUntil||0)&&!e.fentIn&&!e.popT&&!e.contact?.meet&&
-    !ents.some(z=>z.workAt===e.shift&&z.workUntil>tick&&e.shift!=='upstairs')){
-   e.backX=e.x;e.workAt=e.scene=e.shift;e.workUntil=tick+(e.shift==='upstairs'?1300:1000);
-   e.workX={laundry:124,diner:105,store:88,upstairs:20}[e.shift];
-   e.x=23;e.y=GY;e.vx=e.vy=0;e.onGround=true;e.route=null;return true
+    !ents.some(z=>z.workAt===e.shift&&z.workUntil>tick||z.act==='door'&&z.dNext==='work'&&z.dShift===e.shift)){
+   e.dShift=e.shift;goDoor(e,(doorOf('street',e.shift)||{ax:e.x}).ax,e.shift,'work');return true
  }
  if(e.walkT>0&&e.maxS>1.3)return false;
- const dx=e.route-e.x;if(Math.abs(dx)<22||(tick+p.i*85)%820>590)return false;
+ const dx=e.route-e.x,out=e.route<0||e.route>W;
+ if(out&&(e.x<16||e.x>W-16)){e.gone=true;return true}
+ if(Math.abs(dx)<22){if(!e.arrv){e.arrv=1;e.dwell=Math.round(rnd(420,1300));e.dir=0;e.walkT=rnd(90,280);
+   const b=BLD.find(b=>Math.abs(b[0]-e.route)<48),hm=b&&b[1]==='hall'&&e.goHome;
+   if(b&&!e.contact?.meet&&!e.rare&&!e.fentIn&&!e.popT&&tick>(e.breakUntil||0)&&(hm||Math.random()<b[2])&&insideN(b[1])<b[3]){e.vNight=hm?1:0;goDoor(e,(doorOf('street',b[1])||{ax:b[0]}).ax,b[1],b[1]==='hall'?'hall':'visit');return true}
+  }return false}
+ if(e.arrv&&Math.abs(dx)<75)return false;
+ if(!out&&(tick+p.i*85)%1400>1240)return false;
  e.dir=e.dirF=Math.sign(dx);e.maxS=[.47,.64,.84,.56][p.style]*(rainAmt>.4?1.6:1)*legF(e);i.r=+(dx>0);i.l=+(dx<0);i.ax=e.x+e.dir*40;i.ay=e.y-17;return true
 }
 function Bbike(){
@@ -5965,7 +6065,7 @@ function Bstep(){
  for(const e of ents)if(e.workAt){
   if(e.scene!==e.workAt||e.dead||e.act){e.workAt=null;continue}
   if((tick>=e.workUntil||e.workAt==='upstairs'&&clockT%CYC<DAYT)&&e!==tkE&&!e.down&&!e.fight&&!e.panic){
-   e.scene='street';e.workAt=null;e.x=e.backX;e.y=GY;e.vx=e.vy=0;e.breakUntil=tick+2400;e.route=null
+   e.workAt=null;e.vBack=875;goDoor(e,17,'street','out')
   }
  }
  if(P.buzz>0)P.buzz--;if(B.clean>tick&&tick%45===0)part({x:P.x+5,y:P.y-19,vx:.04,vy:-.28,life:12,g:0,drag:.98,color:'#c4f3ff',size:1});
