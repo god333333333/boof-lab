@@ -1612,7 +1612,7 @@ function buildHotel(){
   S.hots.push({x:30,y:186,w:48,h:44,ax:54,label:'OPEN THE SHELF',fn:()=>{stK='shelf';openUI('stash');SFX.cloth();}});
   S.hots.push({x:264,y:198,w:54,h:19,ax:280,label:'USE THE GAMING PC',fn:()=>openUI('pc')});
   S.hots.push({x:326,y:200,w:22,h:18,ax:337,label:'USE THE PRESS BENCH',fn:()=>{if(own.press){cr.mode='press';$('crM1').style.display=$('crM2').style.display='';openUI('craft');}else{SFX.deny();say('YOU DO NOT OWN A ROSIN PRESS. ORDER ONE ON THE PC');}}});
-  S.hots.push({x:391,y:200,w:20,h:16,ax:401,label:'USE THE STOVE',fn:()=>cookOpen()});
+  S.hots.push({x:390,y:196,w:22,h:34,ax:401,label:'USE THE STOVE',fn:()=>cookOpen()});
   S.hots.push({x:430,y:197,w:14,h:33,ax:437,label:'RESTROOM',to:'sbath',tx:16,fn:useDoor});
   S.hots.push({x:452,y:197,w:14,h:33,ax:459,label:'SPARE ROOM',to:'sroom',tx:16,fn:useDoor});
   S.hots.push({x:474,y:197,w:14,h:33,ax:481,label:'GROW ROOM',to:'sgrow',tx:16,fn:useDoor});}
@@ -2075,7 +2075,7 @@ function shelfN(){const ks=Object.keys(shelfS.s);let un=0;for(const k of ks)un+=
 let gmOn=false,ckFog=0;
 const HEADK=id=>id==='mask'||id==='gmask';
 function wearMask(id){if(!inv[id])return;if(head[0]&&head[0]!==id){const o=head[0];head[0]=null;place(o);}if(P.held===id)setHeld(null);unplace(id);if(carry===id)carry=null;head[0]=id;syncMask();SFX.cloth();say(ITEMS[id].n+' ON');}
-function methHud(){if(gmOn!==(head[0]==='gmask'))syncMask();
+let ckNoT=0;function methHud(){if(gmOn!==(head[0]==='gmask'))syncMask();if(ckNoT>0){ckNoT--;const L=['YOU DO NOT KNOW HOW TO COOK YET','BUY THE COOK BOOK ON THE BOOFER SHOP AND READ IT'];L.forEach((t,k)=>{const x=Math.round((VW-tw(t))/2),y=58+k*9;for(const [dx,dy] of [[0,-1],[0,1],[1,0],[-1,0]])ptext(ctx,t,x+dx,y+dy,OUT);ptext(ctx,t,x,y,k?'#ffffff':'#ffe27a');});}
   if(ckFog>0.004){ckFog-=1/4200;if(scene==='suite'){if(tick%6===0)smoke(P.x+rnd(-150,150),rnd(150,206),rnd(-0.12,0.12),-rnd(0.02,0.12),rnd(1.6,3),rnd(90,150));
     ctx.save();ctx.setTransform(1,0,0,1,0,0);for(let k=0;k<7;k++){ctx.fillStyle='rgba(198,207,166,'+(ckFog*0.2*(1-k/7)).toFixed(3)+')';ctx.fillRect(0,k*22,VW,22);}ctx.restore();}}}
 const CG={TY:206,BX:270,PY:152,HW:62,HH:40,TOP:112,LPX:5,MAXL:13,TX0:62,TX1:182,KX:392,KY:221},CK3=['chd','chz','chf'],CKPOW={cutp:1,addy:1},
@@ -2159,7 +2159,7 @@ function ckPotArt(g){const G=CG,r=(...q)=>R(g,...q),HW=G.HW,HH=G.HH;
   r(OUT,-HW-1,-HH,3,HH*2);r(OUT,HW-2,-HH,3,HH*2);r(OUT,-HW,HH-2,HW*2,3);r(OUT,-HW-5,-HH-5,HW*2+10,6);r('#9aa6b4',-HW-4,-HH-4,HW*2+8,4);r('#e8eef4',-HW-4,-HH-4,HW*2+8,1);
   g.globalAlpha=0.5;r('#ffffff',-HW+6,-HH+8,3,HH*2-24);r('#ffffff',-HW+12,-HH+12,1,26);g.globalAlpha=1;for(let k=1;k<=4;k++)r('#9aa6b4',HW-13,HH-2-k*15,9,1);}
 function ckMsg(a,t,n){a.msg=t;a.msgT=n||130;}
-function cookOpen(){if(!own.cook){SFX.deny();say('YOU DO NOT KNOW HOW TO COOK. BUY THE COOK BOOK ON THE BOOFER SHOP AND READ IT');return;}
+function cookOpen(){if(!own.cook){ckNoT=220;SFX.deny();say('YOU DO NOT KNOW HOW TO COOK. BUY THE COOK BOOK ON THE BOOFER SHOP AND READ IT');return;}
   if(trans||P.lift||P.riding||P.actionT||law.jail||lawActive()||law.phase==='ask')return;endTalk();openUI('actions');if(uiKind!=='actions')return;P.auto=null;syncBags();const GN=60*39,F=()=>new Float32Array(GN);
   act={screen:'cook',x:-99,y:-99,lx:-99,ly:-99,t:0,pressed:0,errorT:0,st:0,lv:0,am:{},nx:{},col:[150,200,220],ice:[214,240,255],q:100,bad:0,dye:0,temp:18,prog:0,band:55,bv:0.07,stick:0,burnT:0,
    wv:wvNew(120),gr:{r:F(),g:F(),b:F(),r2:F(),g2:F(),b2:F()},bub:[],flk:[],foam:[],conv:0,swirl:0,agit:0,jet:0,jx:0,spOn:0,spx:0,spy:0,svx:0,svy:0,thr:1e9,cookK:0,cookT:[226,238,242],
