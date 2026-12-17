@@ -1792,7 +1792,7 @@ function appear(e,sc,key){const h=doorOf(sc,key);if(h)e.x=h.ax;e.vx=0;e.y=GY;if(
 function goDoor(e,x,key,next){e.act='door';e.dX=x;e.dKey=key;e.dNext=next;e.dT=0;e.dW=0;e.smoking=false;}
 function pickApt(){const f=HALLX.map((_,i)=>i).filter(i=>!hallWho(i));return f.length?pick(f):HALLX.length-1;}
 function insideSpot(sc){if(sc==='club'){const r=PIN[Math.random()<0.6?0:Math.random()<0.5?1:2];return Math.round(rnd(r[0],r[1]));}return Math.round(sc==='store'?rnd(55,195):sc==='laundry'?rnd(34,150):rnd(34,170));}
-const insideN=key=>{const sc=key==='ralf'?'store':key==='hall'?'apt':key;return ents.filter(o=>o.type==='ped'&&!o.dead&&(o.scene===sc||o.act==='door'&&o.dKey===key)).length;};
+const insideN=key=>{if(key==='ralf'||key==='store'){const R=key==='ralf';return ents.filter(o=>o.type==='ped'&&!o.dead&&(o.scene==='store'&&(o.vBack===RALFD)===R||o.act==='door'&&o.dKey===key)).length;}const sc=key==='hall'?'apt':key;return ents.filter(o=>o.type==='ped'&&!o.dead&&(o.scene===sc||o.act==='door'&&o.dKey===key)).length;};
 function doorDone(e){const nx=e.dNext,key=e.dKey;e.hid=false;e.dT=0;e.act=null;e.vx=0;
   if(nx==='out'){const from=e.scene,k=from==='hall'?'hall':from==='store'?(e.vBack===RALFD?'ralf':'store'):from;e.scene='street';if(!doorOf('street',k))e.x=e.vBack||875;appear(e,'street',k);e.route=null;e.dwell=0;e.arrv=0;e.breakUntil=tick+2400;e.maxS=(e.wS||0.5)*legF(e);return;}
   if(nx==='hall'){e.scene='hall';if(e.aptI==null||hallWho(e.aptI))e.aptI=pickApt();appear(e,'hall','street');goDoor(e,HALLX[e.aptI]+8,e.aptI,'apt');return;}
@@ -2225,7 +2225,7 @@ function pedThink(e){
   if(e.act==='party'){partyThink(e,i);if(e.act==='party')return;}
   if(Bsocial(e,i))return;
   if(!e.act&&e.scene==='street'&&!e.armHit&&!e.legs&&(e.actT=(e.actT||rnd(200,900))-1)<=1){e.actT=rnd(1000,2400);e.route=null;const r=Math.random();
-    let hg=hangNear(e.x),full=0;if(hg&&(hangFull(hg)||hg===HANGS[1]&&nightOn())){hg=null;full=1;}const solo=!(full&&r<0.97)&&(r>0.94||!hg&&r<0.12)&&!ents.some(o=>(o.act==='smoke'||o.act==='sesh')&&Math.abs(o.actX-e.x)<50);if(solo){e.act='smoke';e.actX=clamp(e.x+pick([-1,1])*rnd(6,40),40,SC.street.W-40);e.smoking=false;e.smK=Math.random()<0.45?1:0;}else if(hg){if(hg===HANGS[0]&&r<0.18&&!ents.some(o=>o.type==='ped'&&(o.scene==='store'||o.act==='door'&&o.dKey==='store')))goDoor(e,(doorOf('street','store')||{ax:875}).ax,'store','visit');else if(r<0.72){e.act='smoke';e.actX=hangSpot(hg);e.smoking=false;e.smK=Math.random()<0.45?1:0;}
+    let hg=hangNear(e.x),full=0;if(hg&&(hangFull(hg)||hg===HANGS[1]&&nightOn())){hg=null;full=1;}const solo=!(full&&r<0.97)&&(r>0.94||!hg&&r<0.12)&&!ents.some(o=>(o.act==='smoke'||o.act==='sesh')&&Math.abs(o.actX-e.x)<50);if(solo){e.act='smoke';e.actX=clamp(e.x+pick([-1,1])*rnd(6,40),40,SC.street.W-40);e.smoking=false;e.smK=Math.random()<0.45?1:0;}else if(hg){if(hg!==HANGS[1]&&r<0.18&&!insideN(hg===HANGS[2]?'ralf':'store')){const k=hg===HANGS[2]?'ralf':'store';goDoor(e,(doorOf('street',k)||{ax:hg[0]}).ax,k,'visit');}else if(r<0.72){e.act='smoke';e.actX=hangSpot(hg);e.smoking=false;e.smK=Math.random()<0.45?1:0;}
       else if(r<0.9&&ents.filter(o=>o.act==='sesh'&&Math.abs(o.actX-hg[0])<hg[1]+30).length<(hg===HANGS[1]?4:2)){const o=ents.find(o=>o!==e&&o.type==='ped'&&!o.act&&o.scene==='street'&&!o.dead&&!(o.panic>0)&&!(o.down>0)&&!o.armHit&&!o.legs&&!o.contact&&Math.abs(o.x-e.x)<700);
         if(o){const x0=hangSpot(hg);for(const[q,m,dx]of[[e,o,-7],[o,e,7]]){q.act='sesh';q.mate=m;q.actX=x0+dx;q.turn=q===e;q.seT=0;q.seN=0;q.seL=rnd(60,130);q.seMax=Math.round(rnd(6,10));q.smoking=false;}}}}}
   if((e.act==='smoke'||e.act==='sesh')&&!(e.sayT>0)&&inScene(e)&&Math.abs(e.x-P.x)<170&&Math.random()<0.0016){e.sayS=pick(HANGTALK);e.sayT=110;}
@@ -5817,8 +5817,8 @@ function Bgreet(e){let p=Bprofile(e);p.talks++;if(p.scared){p.scared=false;retur
  if(p.talks>1)return ['STILL HERE?','YEAH?','WE JUST TALKED LOL','BACK SO SOON?'][p.style];
  return ['YO!','SUP.','WHATS GOOD BRO','HEY THERE.'][p.style]}
 function Bsay(e,s,n=100){if(!(e.sayT>0)&&e!==tkE){e.sayS=s;e.sayT=n}}
-const BLD=[[426,'hall',.75,9],[875,'store',.55,3],[2020,'ralf',.5,2],[223,'laundry',.5,2],[1282,'diner',.6,3],[1530,'club',.4,3]];
-const BSPOTS=[150,223,310,426,510,600,720,875,1010,1160,1282,1400,1530,1700,1850,2020,2130];
+const BLD=[[426,'hall',.75,9],[875,'store',.55,3],[2020,'ralf',.6,3],[223,'laundry',.5,2],[1282,'diner',.6,3],[1530,'club',.4,3]];
+const BSPOTS=[150,223,310,426,510,600,720,875,1010,1160,1282,1400,1530,1700,1850,1940,2020,2020,2100,2170];
 function Bsocial(e,i){
  if(e.workAt===scene&&e.workUntil>tick&&!e.act){
   const dx=e.workX-e.x;e.dirF=Math.abs(dx)<4?(P.x>e.x?1:-1):Math.sign(dx);
